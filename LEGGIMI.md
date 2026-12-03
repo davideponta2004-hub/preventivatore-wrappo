@@ -1,39 +1,44 @@
-# Preventivatore WRAPPO
+# WRAPPO: preventivatore e fatture proforma
 
-Programma privato per i preventivi di stampa digitale e wrapping (WRAPPO).
-È fatto in HTML/CSS/JS puro, senza librerie né build, e funziona anche aperto da file:// e offline.
-È pubblicato con GitHub Pages: ogni push su `main` aggiorna il sito, poi su PC e telefono compare "Ricarica ora".
+Questo sito è **lo stesso programma di WRAPPO per PC**. Ha lo stesso codice e le stesse funzioni, e si apre da qualsiasi browser, anche dal telefono:
+https://davideponta2004-hub.github.io/preventivatore-wrappo/
 
-## Versione 3.4.0: scheda Proforma nel sito
-- Nuova scheda **Proforma**: è la stessa proforma di WRAPPO per PC (riquadri, QR, IBAN, stampa/PDF) e funziona anche da telefono e da file://.
-  **Crea proforma** (Archivio e anteprima) la compila con i dati del preventivo e la apre lì.
-- Numeri **PROW-AA-N**, separati dai PRO-AA-N del PC, così non si scontrano. Prefisso modificabile nel Preset.
-- I dati della proforma (Preset, clienti, numerazione) restano **in questo browser**, separati da quelli del PC.
-  Nome, indirizzo, P.IVA, codice fiscale e banca **non** sono scritti nel codice, perché il sito è pubblico: si inseriscono una volta nel Preset della scheda Proforma, oppure con «Importa backup» del Preset esportato dal PC.
-  L'IBAN viene ripreso da solo dai vecchi dati delle proforma PF.
-- **Invia al PC** (Archivio) manda il preventivo a WRAPPO per PC, come nella 3.3.0. **Scarica per proforma** resta.
+## Versione 4.0.0: un solo programma per PC e link
+Schede: Preventivo, Proforma, Materiali, Archivio, Spedizioni, Listino online, Impostazioni.
 
-## Versione 3.3.0: collegamento con l'app proforma
-Le fatture proforma ora si creano nell'**app proforma** (WRAPPO per PC), non più qui.
+Dal link puoi fare tutto quello che fai nel programma per PC:
+- prezzo concorrenza online e prezzo a mano;
+- quantità consigliate e scelta ecologica in carta e Overcoat;
+- varianti di materiale e protezione;
+- unioni con spedizione unica e ordine di lavoro;
+- prezzi reali Packlink (con la tua chiave);
+- indirizzi con CAP e comuni, lettura dei PDF;
+- proforma a riquadri con QR, backup e "Importa e unisci".
 
-- **Crea proforma** (Archivio e anteprima): apre `http://127.0.0.1:47824/ricevi` con i dati del preventivo nell'indirizzo, dopo `#`, quindi non vengono mandati a nessun server.
-  Passano cliente, numero del preventivo, una voce per lavoro (la spedizione come voce separata) e la marca da bollo.
-  WRAPPO deve essere aperto sul PC: mostra il preventivo arrivato e chiede conferma prima di creare la proforma, con il suo numero PRO-AA-N.
-- **Scarica per proforma**: scarica gli stessi dati in un file `per-proforma-….json`. In WRAPPO va importato da Proforma → **Importa preventivo (file)**.
-  Serve dal telefono, con WRAPPO chiuso o se il collegamento non si apre.
-- I numeri **PF-anno-NNN** non vengono più creati. I preventivi che ne hanno già uno lo conservano: in Archivio c'è il pulsante **Vecchia proforma** per rivederla.
-- Impostazioni → **Fatture proforma**:
-  - "Indirizzo dell'app proforma", predefinito `http://127.0.0.1:47824/ricevi`;
-  - i vecchi dati di pagamento, usati solo dalle vecchie PF.
-- Dati: `D.pf.url` ha un valore predefinito e una migrazione automatica. I backup lo esportano e lo importano. I vecchi preventivi senza `lines` funzionano.
+**Differenze del link rispetto al PC:**
+- I file si scaricano invece di aprire la finestra "Salva con nome".
+- I backup automatici in Documenti\WRAPPO backup ci sono solo sul PC: dal link usa "Esporta backup".
+- Le proforma hanno numeri **PROW-AA-N** invece di PRO-AA-N, così non si scontrano.
+- In Archivio ci sono anche "Invia al PC" e "Scarica per proforma", per creare la proforma in WRAPPO per PC.
+- I dati del Preset della proforma (nome, P.IVA, codice fiscale, banca, IBAN) **non** sono nel codice, perché il sito è pubblico. Si inseriscono una volta nella scheda Proforma, oppure con "Importa backup" del Preset esportato dal PC.
+
+I dati restano nel browser di ogni dispositivo. Per spostarli usa Impostazioni → Backup ("Importa e unisci" non cancella niente).
+
+## Come si aggiorna
+Il codice si modifica nel progetto di WRAPPO per PC (cartella `web\`). Poi:
+- `aggiorna.ps1` installa il programma sul PC;
+- `pubblica-sito.ps1` esegue i test del sito, controlla che non ci siano dati personali, copia qui i file e fa il push.
+
+GitHub Pages pubblica da solo e su PC e telefono compare "Ricarica ora".
 
 ## Test
 ```
 pip install playwright
 playwright install chromium
-python tests/test_app.py
+python tests/test_sito.py
 ```
-Il test usa un server locale sulla porta 47830.
+`test_sito.py` prova il programma come sito sulla porta 47830.
+`test_app.py` prova il programma per PC sulla porta 47823 (con WRAPPO chiuso).
 
 ## Note
-I valori predefiniti (prezzi dei materiali, tariffe dei corrieri, fasce di mercato, m² dei veicoli) sono **stime**, non listini veri: controllali in Impostazioni e in Materiali.
+I valori predefiniti (prezzi dei materiali, tariffe dei corrieri, fasce di mercato, m² dei veicoli) sono **stime**, non listini veri.

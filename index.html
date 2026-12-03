@@ -17,17 +17,16 @@
 <div id="updBar" class="noprint hide"><span id="updTxt"></span> <button class="btn p" id="updBtn">Ricarica ora</button></div>
 <main>
 <header><img class="logoimg" id="hLogo" alt="WRAPPO">
-<div class="seg noprint"><button id="t1" class="on">Preventivo</button><button id="t7">Proforma</button><button id="t2">Materiali</button><button id="t4">Archivio</button><button id="t5">Spedizioni</button><button id="t6">Listino online</button><button id="t3">Impostazioni</button></div></header>
+<div class="seg noprint"><button id="t1" class="on">Preventivo</button><button id="t6">Proforma</button><button id="t2">Materiali</button><button id="t4">Archivio</button><button id="t5">Spedizioni</button><button id="t7">Listino online</button><button id="t3">Impostazioni</button></div></header>
 
 <section id="p1"><div class="cols">
 <div>
 <div class="card"><h2>Lavoro</h2><div class="grid" style="grid-template-columns:1fr 1fr">
 <label>Cliente<input type="text" id="cli" placeholder="Nome e cognome o ditta"></label>
 <label style="position:relative">Veicolo o oggetto (modello)<input type="text" id="mod" autocomplete="off" placeholder="es. Fiat Ducato L2H2, vetrina 3×2 m"><div id="vList"></div></label></div>
-<label class="sw">Veicolo completo (wrap integrale)<input type="checkbox" id="vFull"></label>
-<div id="vBox" class="hide" style="margin-top:10px"><div class="mu" id="vInfo"></div>
+<label class="sw noext">Veicolo completo (wrap integrale)<input type="checkbox" id="vFull"></label>
+<div id="vBox" class="hide noext" style="margin-top:10px"><div class="mu" id="vInfo"></div>
 <label id="vManL" class="hide" style="margin-top:8px">Metri quadri di pellicola (a mano)<input type="number" id="vMan" min="0" step="0.5" placeholder="es. 30"></label></div></div>
-
 <div class="card"><h2><span class="n">1</span>File da stampare <span class="mu">(facoltativo)</span></h2>
 <label class="drop" id="drop"><input type="file" id="file" accept="image/*,.pdf,.svg">
 <div class="thumb" id="thumb">⬆</div>
@@ -44,13 +43,20 @@
 </div>
 <label class="sw">Mantieni proporzioni<input type="checkbox" id="lock" checked></label></div>
 
-<div class="card"><h2><span class="n">3</span>Materiale e lavorazioni</h2>
+<div class="card noext"><h2>Disposizione sul rotolo</h2><canvas id="cv" width="900" height="300"></canvas><div id="lay" class="mu" style="margin-top:8px"></div></div>
+
+<div class="card noext"><h2><span class="n">3</span>Materiale e lavorazioni</h2>
 <div class="grid" style="grid-template-columns:1fr 1fr">
 <label>Materiale<select id="mat"></select></label>
 <label>Laminato<select id="lam"></select></label></div>
-<label class="sw">Taglio con plotter<input type="checkbox" id="cut" checked></label></div>
+<label class="eco hide" id="ecoBox"><span class="leaf" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4.5 19.5C4.5 10.5 10.5 4.5 20 4.5c0 9.5-6 15.5-15.5 15z" fill="#4caf50"/><path d="M4.5 19.5C8 15 11 12 15.5 8.5" stroke="#e8f5e9" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></span><span class="ecotx"><b>Scelta ecologica in carta</b><small id="ecoHint">Stampa su carta adesiva al posto del vinile: meno plastica.</small></span><input type="checkbox" id="eco"></label>
+<label class="eco ocb hide" id="ocBox"><span class="leaf" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M3.5 18.5C3.5 10.5 9 4.5 17.5 4.5c0 8.5-5.5 14-14 14z" fill="#4caf50"/><path d="M3.5 18.5C6.7 14.4 9.4 11.6 13.5 8.5" stroke="#e8f5e9" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M19 12.2c-1.7 2.2-2.8 3.7-2.8 5a2.8 2.8 0 0 0 5.6 0c0-1.3-1.1-2.8-2.8-5z" fill="#2e7d32" stroke="#fff" stroke-width="1.2"/></svg></span><span class="ecotx"><b>Scelta ecologica · Protezione Overcoat <small class="octag">senza pellicola di plastica</small></b><small id="ocHint">Una vernice trasparente stampata direttamente dalla stampante sopra la grafica: protegge da graffi, umidità e sole senza aggiungere pellicola di plastica. Costa come l'inchiostro.</small></span><input type="checkbox" id="oc"></label>
+<div id="ecoAdd" class="hide" style="margin-top:6px"><span class="mu">Non hai ancora un materiale di carta.</span> <button type="button" class="btn" id="ecoAddBtn">Aggiungi «Carta adesiva ecologica» ai materiali</button></div>
+<label class="sw">Taglio con plotter<input type="checkbox" id="cut" checked></label>
+<label id="cutTypeL" style="margin-top:10px">Tipo di taglio<select id="cutType"><option value="mezzo">Mezzotaglio · adesivi da staccare dal foglio/rotolo</option><option value="full">Taglio passante · adesivi singoli già sagomati</option></select></label>
+<div class="mu" id="cutHint" style="margin-top:6px"></div></div>
 
-<div class="card"><h2><span class="n">4</span>Cartellonistica</h2>
+<div class="card noext"><h2><span class="n">4</span>Cartellonistica</h2>
 <label class="sw" style="margin-top:0">Pannelli rigidi e insegne<input type="checkbox" id="sg"></label>
 <div id="sgBox" class="hide" style="margin-top:14px">
 <label>Supporto<select id="sup"></select></label>
@@ -66,7 +72,7 @@
 <label>Prezzo fisso (€), facoltativo<input type="number" id="gfxFix" min="0" step="1" placeholder="es. 150"></label></div>
 <div class="mu" style="margin-top:10px">Con un prezzo fisso, ore × tariffa grafica non viene usato. La tariffa si cambia in Impostazioni.</div></div></div>
 
-<div class="card"><h2><span class="n">6</span>Applicazione</h2>
+<div class="card noext"><h2><span class="n">6</span>Applicazione</h2>
 <label class="sw" style="margin-top:0">Il cliente vuole l’applicazione del materiale<input type="checkbox" id="app"></label>
 <div id="appBox" class="hide" style="margin-top:14px">
 <div class="grid" style="grid-template-columns:1fr 1fr">
@@ -79,23 +85,64 @@
 <div class="mu" style="margin-top:12px">Il calcolo include lavaggio, sgrassaggio e preparazione, posa e rifiniture. La superficie parte dall’area stampata.</div>
 <button type="button" class="btn" id="appSync" style="margin-top:10px">Usa l’area stampata</button></div></div>
 
-<div class="card"><h2><span class="n">7</span>Imprevisti e rifacimenti</h2>
+<div class="card noext"><h2><span class="n">7</span>Imprevisti e rifacimenti</h2>
 <label class="sw" style="margin-top:0">Accantona una quota per errori di stampa o posa<input type="checkbox" id="err" checked></label>
 <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:14px">
 <label>Materiale da ristampare (%)<input type="number" id="errM" value="5" min="0" step="0.5"></label>
 <label>Posa da rifare (%)<input type="number" id="errL" value="5" min="0" step="0.5"></label></div>
 <div class="mu" style="margin-top:10px" id="errHint"></div></div>
 <div class="card"><h2><span class="n">8</span>Spedizione (facoltativa)</h2>
-<div class="grid" style="grid-template-columns:1fr 2fr"><label>Importo (€)<input type="number" id="shipC" min="0" step="0.01" placeholder="0"></label><label>Descrizione<input type="text" id="shipL" placeholder="es. BRT Standard → Milano"></label></div>
+<div class="grid" style="grid-template-columns:1fr 2fr"><label>Importo (€)<input type="number" id="shipC" min="0" step="0.01" placeholder="0"></label><label>Descrizione<input type="text" id="shipL" placeholder="es. BRT Standard → Milano"></label></div><input type="hidden" id="shipInfo">
+<div class="grid" style="grid-template-columns:1fr 2fr;margin-top:12px;align-items:end"><label>Data di spedizione al cliente<input type="date" id="shipDate"></label><input type="hidden" id="shipDateM">
+<div><button type="button" class="btn" id="shipDateAuto">Calcola in automatico</button><div class="mu" id="shipDateHint" style="margin-top:6px"></div></div></div>
+<div id="shipDateWarn" class="sdwarn hide"><span id="shipDateWarnT"></span> <button type="button" class="btn" id="shipDateFix"></button></div>
 <div class="mu" style="margin-top:10px">Addebitata al cliente al costo reale, senza ricarico. Usa la scheda <b>Spedizioni</b> per confrontare i corrieri e inserire il prezzo qui.</div></div>
+
+<div class="card"><h2>Tipo di lavoro</h2>
+<label class="sw" style="margin-top:0">Biglietti da visita · stampati da un fornitore esterno<input type="checkbox" id="ext"></label>
+<div id="extBox" class="hide" style="margin-top:14px">
+<div class="grid" style="grid-template-columns:1fr 1fr">
+<label>Formato<select id="extFmt"><option value="8.5x5.5">8,5 × 5,5 cm (standard)</option><option value="9x5">9 × 5 cm</option><option value="8.5x5.4">8,5 × 5,4 cm (formato carta di credito)</option><option value="5.5x5.5">5,5 × 5,5 cm (quadrato)</option></select></label>
+<label>Fornitore<input type="text" id="extSup" value="Pixartprinting"></label>
+<label>Prezzo del fornitore, IVA inclusa (€)<input type="number" id="extCost" min="0" step="0.01" placeholder="dal listino"></label>
+<label>Spedizione dal fornitore (€)<input type="number" id="extShip" min="0" step="0.01" value="0"></label>
+<label>Giorni lavorativi del fornitore per arrivare a te (Pixart: 1–2)<input type="number" id="extDays" min="0" step="1" value="2"></label>
+<label>La tua percentuale di ricarico (%)<input type="number" id="extMk" value="30" step="1"></label>
+<label>Carta / finitura (va nel preventivo)<input type="text" id="extPaper" placeholder="es. 350 g opaca, fronte e retro"></label></div>
+<div class="mu" id="extInfo" style="margin-top:10px"></div></div></div>
 </div>
 
 <div class="sticky">
 <div class="hero"><small>Prezzo · regime forfettario, senza IVA</small><div class="price" id="price">–</div><div class="sub" id="psub"></div><div class="sub" id="range" style="margin-top:6px;color:#b4ff2e"></div><div class="kpi" id="kpi"></div></div>
-<div class="card"><h2>Disposizione sul rotolo</h2><canvas id="cv" width="900" height="300"></canvas><div id="lay" class="mu" style="margin-top:8px"></div></div>
+<div class="card noext" id="pxCard"><h2>Prezzo concorrenza online</h2>
+<div class="mu" style="margin:-4px 0 10px">Quanto pagherebbe il tuo cliente comprando lo stesso prodotto online (es. Pixartprinting), IVA compresa. Tu in forfettario non applichi l'IVA: il tuo prezzo è già quello finale, quindi il confronto è diretto.</div>
+<div id="pxOut"></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px">
+<label>Prodotto da confrontare<select id="compCat"></select></label><input type="hidden" id="pxCli" value="p">
+<label>Sconto sull'online (%)<input type="number" id="pxDisc" value="10" step="1"></label>
+<label>Prezzo finale a mano (€)<input type="number" id="priceOv" min="0" step="0.01" placeholder="calcolato"></label></div>
+<label class="sw">Mostra al cliente il prezzo online barrato e lo sconto<input type="checkbox" id="pxShow" checked></label>
+<div class="mu" id="pxShowHint" style="margin-top:4px"></div>
+<div class="noprint" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="pxUse" type="button">Usa prezzo suggerito</button><button class="btn" id="pxReset" type="button">Torna al prezzo calcolato</button></div>
+<details class="noprint" id="pxAddBox" style="margin-top:12px"><summary>＋ Aggiungi un prezzo visto online (migliora la stima)</summary>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:10px">
+<label>Larghezza (cm)<input type="number" id="caW" min="0" step="0.1"></label>
+<label>Altezza (cm)<input type="number" id="caH" min="0" step="0.1"></label>
+<label>Copie<input type="number" id="caQ" min="1" step="1"></label>
+<label>Prezzo (€)<input type="number" id="caP" min="0" step="0.01" placeholder="es. 117,02"></label>
+<label>Il prezzo è<select id="caVat"><option value="1">IVA inclusa</option><option value="0">senza IVA</option></select></label>
+<label>Sito / nota<input type="text" id="caNote" placeholder="Pixart, consegna 5 gg"></label></div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn p" id="caSave" type="button">Salva nel listino</button><button class="btn" id="pxOpen" type="button">Apri Pixartprinting ↗</button><span class="mu" id="caHint">Misure e copie sono già quelle del preventivo: scrivi solo il prezzo.</span></div>
+</details></div>
+<div class="card" id="tierCard"><h2>Quantità consigliate</h2>
+<div class="mu" style="margin:-4px 0 10px">Come fanno i siti online: più copie, prezzo a copia più basso. La riga con ★ è quella che conviene di più al cliente.</div>
+<div id="tierOut" class="sc"></div>
+<label class="sw">Mostra al cliente nel preventivo e nella proforma<input type="checkbox" id="tierShow" checked></label></div>
 <div class="card"><div id="jobHead" class="mu" style="margin-bottom:10px"></div><details open><summary>Dettaglio costi</summary><div class="sc" style="margin-top:6px"><table id="res"></table></div></details>
 <div class="noprint" style="margin-top:14px"><button class="btn p" id="openDoc">Anteprima ed esporta preventivo</button> <button class="btn" id="saveQ">Salva nell’archivio</button> <button class="btn" id="newQ">Nuovo preventivo</button> <span class="mu" id="saveHint"></span></div></div>
 </div></div></section>
+
+<section id="p6" class="hide"><iframe id="pfFrame" src="proforma.html" title="Fattura proforma"></iframe></section>
 
 <section id="p2" class="hide"><div class="card"><h2>Materiali e costi</h2>
 <p class="mu" style="margin-top:-6px">Inserisci i rotoli come li compri: il programma ricava €/m lineare e €/m². I valori iniziali sono esempi da sostituire.</p>
@@ -107,14 +154,15 @@
 <label>Stato<select id="qFilter"><option value="">Tutti</option><option>Bozza</option><option>Inviato</option><option>Accettato</option><option>Rifiutato</option></select></label></div>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><button class="btn p" id="qMerge" disabled>Unisci selezionati</button><span class="mu" id="qMergeHint">Spunta due o più lavori dello stesso cliente per creare un unico preventivo.</span></div>
 <div id="qSum" class="mu" style="margin-bottom:8px"></div><div class="sc"><table id="qTab"></table></div></div></section>
-<section id="p5" class="hide"><div class="card"><h2>Calcolatore spedizioni</h2>
-<div class="mu" style="margin-bottom:12px">Partenza fissa: <b>Via Levada 60/B, 33079 Sesto al Reghena (PN)</b>. I prezzi sono <b>indicativi</b>, calcolati con le tariffe modificabili in Impostazioni: sostituiscile con il tuo listino o con i prezzi del tuo contratto/aggregatore.</div>
+<section id="p5" class="hide"><div id="shipForBar" class="sfbar hide"><span id="shipForT"></span> <button type="button" class="btn" id="shipForX">Annulla</button></div><div class="card"><h2>Calcolatore spedizioni</h2>
+<div class="mu" style="margin-bottom:12px">Partenza fissa: <b>Via Levada 60/B, 33079 Sesto al Reghena (PN)</b>. Inserisci indirizzo o CAP del cliente, misure e peso: i <b>prezzi reali</b> dei corrieri arrivano da Packlink PRO.</div>
 <div class="grid" style="grid-template-columns:2fr 1fr 1fr 1.5fr"><label>Indirizzo cliente<input type="text" id="sAddr" placeholder="Via, numero"></label><label>CAP<input type="text" id="sCap" maxlength="5" inputmode="numeric"></label><label>Città<input type="text" id="sCity"></label><label>Provincia<select id="sProv"></select></label></div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:12px"><label>Tipo<select id="sType"><option value="box">Pacco</option><option value="tube">Tubo / rotolo</option><option value="pallet">Pallet</option></select></label><label>N. colli<input type="number" id="sN" value="1" min="1" step="1"></label><label>Lunghezza (cm)<input type="number" id="sL" value="60" min="1"></label><label>Larghezza (cm)<input type="number" id="sW" value="40" min="1"></label><label>Altezza (cm)<input type="number" id="sH" value="30" min="1"></label><label>Peso per collo (kg)<input type="number" id="sKg" value="5" min="0.1" step="0.1"></label><label>Valore merce (€)<input type="number" id="sVal" value="0" min="0"></label><label>Data ritiro<input type="date" id="sDate"></label><label>Km andata (consegna diretta)<input type="number" id="sKm" min="0" placeholder="auto"></label></div>
-<div id="sZone" class="mu" style="margin-top:10px"></div></div>
+<div id="sZone" class="mu" style="margin-top:10px"></div>
+<div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn p" id="sLiveBtn" type="button">Prezzi reali Packlink</button><span class="mu" id="sLiveHint">Prezzi veri dei corrieri per questo CAP, misure e peso (serve la chiave API in Impostazioni).</span></div></div>
+<div id="sLive"></div>
 <div id="sOut"></div></section>
-<section id="p7" class="hide"><iframe id="pfFrame" src="proforma.html" title="Fattura proforma"></iframe></section>
-<section id="p6" class="hide"><div class="card"><h2>Listino online: prezzi €/m² dai tuoi costi</h2>
+<section id="p7" class="hide"><div class="card"><h2>Listino online: prezzi €/m² dai tuoi costi</h2>
 <div class="mu" style="margin-bottom:12px">Per ogni prodotto del sito il programma calcola il prezzo con i <b>tuoi costi veri</b> (materiali, inchiostro, macchinari, manodopera, costi fissi, tasse: i prezzi dei materiali non vengono toccati) e lo confronta con una <b>fascia di mercato</b>. Il prezzo consigliato non scende mai sotto il ricarico minimo. Importi senza IVA (forfettario): sul sito mostra lo stesso importo.</div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><label>Ricarico minimo (%)<input type="number" id="lMin" step="1" min="0"></label><label>Ricarico obiettivo (%)<input type="number" id="lTgt" step="1" min="0"></label><label>Area di riferimento (m²)<input type="number" id="lArea" step="0.5" min="0.5"></label></div>
 <div class="mu" style="margin-top:10px" id="lNote"></div></div>
@@ -123,18 +171,29 @@
 <div class="mu" style="margin-top:12px">Le fasce di mercato sono riferimenti trovati online il 03/12/2026 (stampatori e shop, IVA esclusa), spesso per grandi volumi o piccoli pezzi: sono <b>una guida, non un listino</b>. Dove non ho trovato dati la fascia è vuota. Correggile con 2-3 concorrenti della tua zona.</div></div></section>
 <section id="p3" class="hide"><div class="card"><h2>Riepilogo annuale stimato</h2><div id="annSum"></div></div><div class="grid" id="set" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start"></div>
 <div class="card"><h2>Versione e aggiornamenti</h2><div class="mu" id="verTxt" style="margin-bottom:10px"></div><button class="btn" id="verBtn">Controlla aggiornamenti</button> <span class="mu" id="verHint"></span></div>
-<div class="card"><h2>Backup dei dati</h2><div class="mu" style="margin-bottom:10px">Salva in un file materiali, impostazioni e preventivi archiviati. Importare un backup sostituisce i dati attuali.</div>
-<button class="btn" id="bkExp">Esporta backup</button> <label class="btn" style="display:inline-block;margin:0;cursor:pointer">Importa backup<input type="file" id="bkImp" accept=".json,application/json" style="display:none"></label> <span class="mu" id="bkHint"></span></div>
+<div class="card"><h2>Backup dei dati</h2><div class="mu" style="margin-bottom:10px">Un file con tutto: materiali, impostazioni, preventivi, listini e dati della proforma (IBAN, clienti, numerazione).<br><b>Importa e unisci</b> aggiunge solo ciò che manca e <b>non cancella niente</b>. <b>Ripristina tutto</b> sostituisce i dati attuali (prima ne salva una copia).</div>
+<button class="btn" id="bkExp">Esporta backup</button> <label class="btn p" style="display:inline-block;margin:0;cursor:pointer">Importa e unisci<input type="file" id="bkImp" accept=".json,application/json" style="display:none"></label> <label class="btn" style="display:inline-block;margin:0;cursor:pointer">Ripristina tutto (sostituisce)<input type="file" id="bkRep" accept=".json,application/json" style="display:none"></label> <span class="mu" id="bkHint"></span>
+<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:10px"><b>Backup automatici</b> <span class="mu" id="abInfo">—</span><div style="margin-top:8px"><button class="btn" id="abNow" type="button">Fai un backup adesso</button> <button class="btn" id="abOpen" type="button">Apri la cartella dei backup</button></div></div></div>
 <p class="mu">Ammortamento orario = prezzo ÷ anni ÷ ore di lavoro annue. I valori si salvano in questo browser.</p></section>
 </main>
 <div id="pbar" class="noprint"><div><small>Prezzo</small><b id="pbP">–</b></div><button class="btn p" id="pbBtn">Anteprima</button></div>
-<div id="doc"><div class="dbar"><button class="btn" id="dClose">Chiudi</button><button class="btn p" id="dPdf">Scarica PDF</button><button class="btn" id="dPf">Crea proforma</button><button class="btn" id="dPfJ" title="File da importare nell&#39;app proforma">Scarica per proforma</button><button class="btn" id="dSave">Salva nell’archivio</button><button class="btn" id="dPrint">Stampa</button><button class="btn" id="dCopy">Copia testo</button><span class="mu" style="color:#cfd6c4" id="dHint"></span><label><input type="checkbox" id="dInt">Includi dettaglio costi interni</label></div><div class="sheet" id="dSheet"></div></div>
+<div id="doc"><div class="dbar"><button class="btn" id="dClose">Chiudi</button><button class="btn p" id="dPdf">Scarica PDF</button><button class="btn" id="dPf">Crea proforma</button><button class="btn" id="dSave">Salva nell’archivio</button><button class="btn" id="dPrint">Stampa</button><button class="btn" id="dCopy">Copia testo</button><span class="mu" style="color:#cfd6c4" id="dHint"></span><label><input type="checkbox" id="dInt">Includi dettaglio costi interni</label></div><div class="sheet" id="dSheet"></div></div>
 <script src="logo.js"></script>
 <script src="veh.js"></script>
 <script src="pdf.js"></script>
+<script src="lib/pdf.min.js"></script>
 <script src="ship.js"></script>
 <script src="lst.js"></script>
 <script src="app.js"></script>
-<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+<script src="order.js"></script>
+<script src="comuni.js"></script>
+<script src="addr.js"></script>
+<script>
+/* Nel programma desktop (porta 47823) niente service worker: gli aggiornamenti arrivano con aggiorna.ps1 */
+var DESKTOP=location.port==="47823";
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+  if(DESKTOP){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){})}
+  else navigator.serviceWorker.register("sw.js").catch(function(){})}
+</script>
 </body>
 </html>

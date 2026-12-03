@@ -1,0 +1,41 @@
+﻿PREVENTIVATORE WRAPPO
+
+INSTALLAZIONE (Windows)
+1. Estrai l'intera cartella "Preventivatore WRAPPO" dove vuoi tenerla (per esempio Documenti).
+   Non spostarla dopo l'installazione.
+2. Fai doppio clic su "Installa.bat".
+3. Sul Desktop e nel menu Start compare "Preventivatore WRAPPO" con l'icona W gialla.
+   Si apre in una finestra a parte, come un programma, usando Edge o Chrome gia' presenti sul PC.
+Se Windows chiede conferma, scegli "Esegui comunque".
+
+USO
+- "Anteprima ed esporta preventivo" poi "Scarica PDF": crea il PDF con il logo.
+- "Salva nell'archivio": numera il preventivo (es. 2026-001); in "Archivio" lo cerchi, lo riapri e cambi lo stato.
+- In "Impostazioni" trovi "Backup dei dati": esporta e importa materiali, impostazioni e preventivi.
+  Fai un backup ogni tanto: i dati stanno nel browser di questo PC.
+
+DISINSTALLAZIONE
+Elimina i collegamenti dal Desktop e dal menu Start e la cartella.
+
+NOVITA' VERSIONE 3.1
+- Fatture proforma: in Archivio (o dall'anteprima) premi "Crea proforma". Numero PF-anno-001, riferimento al preventivo,
+  dati di pagamento (IBAN ecc. da compilare in Impostazioni), PDF con logo. Documento non fiscale.
+
+NOVITA' VERSIONE 3.0
+- Archivio: spunta due o piu' lavori e premi "Unisci selezionati": nasce un unico preventivo (con nuovo numero)
+  con i lavori raggruppati e il totale. I lavori originali restano in archivio e non vengono contati due volte.
+- Scheda "Spedizioni": calcola dalla sede (Via Levada 60/B, Sesto al Reghena) al cliente e propone
+  piu' economico / piu' veloce / consigliato / express, con data di consegna stimata.
+  Le tariffe sono INDICATIVE: aggiornale in Impostazioni con il tuo listino o i prezzi del tuo contratto.
+  La spedizione scelta si aggiunge al preventivo al costo reale, senza ricarico.
+
+COME AGGIORNARE IL PROGRAMMA (i tuoi dati NON si perdono)
+Quando ricevi una nuova versione: estrai lo zip e copia i file nella STESSA cartella gia' installata,
+sostituendo quelli vecchi. Non serve reinstallare. Materiali, impostazioni e archivio restano nel browser.
+In Impostazioni > "Versione e aggiornamenti" vedi il numero di versione in uso.
+Prima di aggiornare fai comunque un "Esporta backup".
+
+PER CHI SVILUPPA
+File: index.html, style.css, app.js (logica), veh.js (veicoli e m2), pdf.js (generatore PDF), logo.js, ship.js (spedizioni).
+Test: pip install playwright && playwright install chromium && python tests/test_app.py
+I prezzi, le potenze e i m2 dei veicoli sono stime di partenza, tutti modificabili.

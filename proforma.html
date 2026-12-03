@@ -291,7 +291,8 @@ const DEFAULT_PRESET = {
   name: "", addr: "",
   vat: "", cf: "",
   legal: "Esigibilità iva \\ riferimenti normativi\nI (esigibilità immediata)\nREGIME FORFETTARIO L. 190\\2014 ART.1 C.54-89 E SUCC. MODIFICHE",
-  prefix: "PROW", bank: "", holder: "", iban: "", bic: "", payUrl: ""
+  /* PRO nel programma per PC, PROW sul sito: le due numerazioni non si scontrano */
+  prefix: location.port === "47823" ? "PRO" : "PROW", bank: "", holder: "", iban: "", bic: "", payUrl: ""
 };
 let preset = Object.assign({}, DEFAULT_PRESET, store.get("preset", {}));
 let counter = store.get("counter", 0);
@@ -790,9 +791,12 @@ $("webPfFile").onchange = e => {
 
 /* sito online: il preventivatore (pagina madre) manda il preventivo con postMessage (funziona anche da file://) */
 window.addEventListener("message", e => {
-  if(e.source !== parent || !e.data || e.data.type !== "wrappo-pf") return;
-  const n = importWebQuote(e.data.payload);
-  try{ parent.postMessage({type: "wrappo-pf-done", num: n, id: e.data.id}, "*"); }catch(err){}
+  if(e.source !== parent || !e.data) return;
+  // «Crea proforma» del preventivatore quando la proforma non è raggiungibile direttamente (aperto da file://)
+  if(e.data.type === "wrappo-pf-q" && e.data.q){
+    const n = importQuote(e.data.q);
+    try{ parent.postMessage({type: "wrappo-pf-qdone", num: n, id: e.data.id}, "*"); }catch(err){}
+  }
 });
 try{ if(parent !== window) parent.postMessage({type: "wrappo-pf-ready"}, "*"); }catch(err){}
 
