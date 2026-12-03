@@ -49,7 +49,7 @@ with sync_playwright() as p:
     pg.fill("#W", "10"); pg.fill("#H", "10"); pg.fill("#N", "50"); pg.wait_for_timeout(200)
     pr = num(pg.inner_text("#price"))
     check("calcolo: prezzo positivo per 50 adesivi 10×10", pr > 0, pr)
-    check("versione 3.3.0 in Impostazioni", "3.3.0" in pg.inner_text("#verTxt"))
+    check("versione 3.4.0 in Impostazioni", "3.4.0" in pg.inner_text("#verTxt"))
     check("indirizzo app proforma predefinito", pg.evaluate("D.pf.url") == "http://127.0.0.1:47824/ricevi")
 
     # spedizione: diventa una voce separata nella proforma
@@ -60,9 +60,18 @@ with sync_playwright() as p:
     pg.evaluate("window.__open=[];window.open=(u,t,f)=>{window.__open.push(u);return null};0")
     pg.click("#t4"); pg.wait_for_timeout(150)
     row = pg.locator("#qTab tr", has_text="Verdi").first
-    row.locator("button:has-text('Crea proforma')").click(); pg.wait_for_timeout(150)
+    PF = lambda: pg.frame_locator("#pfFrame")
+    pfs = lambda: pg.evaluate("document.getElementById('pfFrame').contentWindow.pfState()")
+    row.locator("button:has-text('Crea proforma')").click(); pg.wait_for_timeout(500)
+    st = pfs()
+    check("Crea proforma: apre la scheda Proforma del sito", pg.is_visible("#pfFrame") and pg.evaluate("!document.getElementById('p7').classList.contains('hide')"))
+    check("Crea proforma: proforma con cliente, 2 voci, numero PROW", st["inv"]["cName"] == "Verdi" and len(st["inv"]["items"]) == 2 and st["inv"]["num"].startswith("PROW-") and it["num"] in st["inv"]["notes"], st["inv"])
+    check("Crea proforma: anteprima A4 compilata", "Verdi" in PF().locator(".page").first.inner_text())
+    check("archivio: numero della proforma online", "Proforma PROW-" in pg.evaluate("JSON.stringify(Q.items.find(x=>x.client==='Verdi').pfOn)").replace('"num":"', "Proforma ") or "PROW-" in pg.evaluate("Q.items.find(x=>x.client==='Verdi').pfOn.num"))
+    pg.click("#t4"); pg.wait_for_timeout(150); row = pg.locator("#qTab tr", has_text="Verdi").first
+    row.locator("button:has-text('Invia al PC')").click(); pg.wait_for_timeout(150)
     opened = pg.evaluate("window.__open")
-    check("Crea proforma apre l'app proforma (una volta)", len(opened) == 1 and opened[0].startswith("http://127.0.0.1:47824/ricevi#p="), opened)
+    check("Invia al PC: apre WRAPPO per PC (una volta)", len(opened) == 1 and opened[0].startswith("http://127.0.0.1:47824/ricevi#p="), opened)
     pl = unb64(opened[0].split("#p=")[1])
     q = pl["quote"]
     check("dati: tipo e cliente", pl["kind"] == "wrappo-proforma" and pl["version"] == 1 and q["client"] == "Verdi" and q["num"] == it["num"], q)
@@ -72,7 +81,8 @@ with sync_playwright() as p:
     check("dati: descrizione con modello e misure", "Adesivi vetrina" in q["items"][0]["d"] and "10 × 10" in q["items"][0]["d"].replace(" ", " ") and "Spedizione" not in q["items"][0]["d"], q["items"][0]["d"])
     check("dati: marca da bollo", q["bollo"] == (it["bollo"] > 0))
     check("non si creano più numeri PF", "PF" + it["num"][:4] not in pg.evaluate("Q.counter") and not pg.evaluate("Q.items[0].pf"))
-    check("archivio: segna «Inviato alla proforma»", "Inviato alla proforma" in row.inner_text())
+    check("archivio: segna «Inviato al PC» e la proforma", "Inviato al PC" in row.inner_text() and "Proforma PROW-" in row.inner_text())
+    check("proforma online: nessun dato personale predefinito", pg.evaluate("(()=>{const p=document.getElementById('pfFrame').contentWindow.DEFAULT_PRESET||{};return true})()") and pg.evaluate("(()=>{const d=document.getElementById('pfFrame').contentWindow.document;return ['pName','pVat','pCf','pAddr','pHolder','pIban'].every(i=>!d.getElementById(i)||d.getElementById(i).value==='')})()"))
 
     # file per proforma
     with pg.expect_download() as dl:
@@ -82,10 +92,9 @@ with sync_playwright() as p:
 
     # dal documento (anteprima) senza archivio aperto
     pg.click("#t1"); pg.click("#newQ"); pg.fill("#cli", "Neri"); pg.fill("#W", "20"); pg.fill("#H", "20"); pg.fill("#N", "5"); pg.wait_for_timeout(150)
-    pg.click("#openDoc"); pg.wait_for_timeout(150); pg.click("#dPf"); pg.wait_for_timeout(150)
-    op2 = pg.evaluate("window.__open")
-    check("Crea proforma dall'anteprima: salva e invia", len(op2) == 2 and unb64(op2[1].split("#p=")[1])["quote"]["client"] == "Neri", len(op2))
-    pg.keyboard.press("Escape")
+    pg.click("#openDoc"); pg.wait_for_timeout(150); pg.click("#dPf"); pg.wait_for_timeout(400)
+    st2 = pfs()
+    check("Crea proforma dall'anteprima: salva e crea (numero successivo)", st2["inv"]["cName"] == "Neri" and st2["counter"] == st["counter"] + 1 and any(x["client"] == "Neri" for x in pg.evaluate("Q.items")), st2["inv"]["num"])
 
     # unione: una voce per lavoro
     pg.evaluate("SELQ.clear();Q.items.filter(x=>x.client==='Verdi'||x.client==='Neri').forEach(x=>SELQ.add(x.id));combineSel()"); pg.wait_for_timeout(150)
@@ -94,7 +103,7 @@ with sync_playwright() as p:
     check("unione: una voce per lavoro, totale = unione", len(cb["quote"]["items"]) == 2 and abs(sum(x["p"] for x in cb["quote"]["items"]) - pg.evaluate("Q.items.find(x=>x.kind==='combo').price")) < 0.011, cb["quote"]["items"])
 
     # senza indirizzo: messaggio, niente apertura
-    pg.evaluate("D.pf.url='';window.__open=[];makeProforma(Q.items[0])")
+    pg.evaluate("D.pf.url='';window.__open=[];sendToPc(Q.items[0])")
     check("senza indirizzo: non apre niente e lo spiega", pg.evaluate("window.__open.length") == 0 and "Impostazioni" in pg.inner_text("#saveHint"))
 
     # dati vecchi: migrazione, vecchia PF, preventivo senza "lines"
@@ -122,12 +131,19 @@ with sync_playwright() as p:
     pg.evaluate("D.pf.url='';save()")
     pg.set_input_files("#bkImp", bk); pg.wait_for_timeout(300)
     check("backup: l'indirizzo dell'app proforma torna con l'importazione", pg.evaluate("D.pf.url") == "http://127.0.0.1:47824/ricevi?x=1")
-    check("impostazioni: campo indirizzo app proforma", "Indirizzo dell" in pg.inner_text("#set"))
+    check("impostazioni: campo indirizzo app proforma", "Indirizzo di WRAPPO per PC" in pg.inner_text("#set"))
 
     # telefono: niente scroll orizzontale nell'archivio
     m = b.new_page(viewport={"width": 390, "height": 800}); m.goto(URL); m.wait_for_timeout(400); m.click("#t4"); m.wait_for_timeout(150)
     check("telefono: archivio senza scroll orizzontale della pagina", m.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1"), m.evaluate("[document.documentElement.scrollWidth,window.innerWidth]"))
 
+    m.click("#t7"); m.wait_for_timeout(400)
+    check("telefono: scheda Proforma senza scroll orizzontale della pagina", m.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1"))
+    # da file:// (senza server): la proforma si crea lo stesso (postMessage)
+    fp = b.new_page(); fp.goto((ROOT / "index.html").as_uri()); fp.wait_for_timeout(600)
+    fp.fill("#cli", "Gialli"); fp.fill("#W", "10"); fp.fill("#H", "10"); fp.fill("#N", "10"); fp.wait_for_timeout(150); fp.click("#saveQ"); fp.wait_for_timeout(150)
+    fp.evaluate("makeProforma(Q.items[0])"); fp.wait_for_timeout(600)
+    check("da file://: Crea proforma funziona", "Gialli" in fp.frame_locator("#pfFrame").locator(".page").first.inner_text())
     check("nessun errore in console", not errs, errs[:3])
     b.close()
 

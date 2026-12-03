@@ -4,6 +4,15 @@ Programma privato per i preventivi di stampa digitale e wrapping (WRAPPO).
 È fatto in HTML/CSS/JS puro, senza librerie né build, e funziona anche aperto da file:// e offline.
 È pubblicato con GitHub Pages: ogni push su `main` aggiorna il sito, poi su PC e telefono compare "Ricarica ora".
 
+## Versione 3.4.0: scheda Proforma nel sito
+- Nuova scheda **Proforma**: è la stessa proforma di WRAPPO per PC (riquadri, QR, IBAN, stampa/PDF) e funziona anche da telefono e da file://.
+  **Crea proforma** (Archivio e anteprima) la compila con i dati del preventivo e la apre lì.
+- Numeri **PROW-AA-N**, separati dai PRO-AA-N del PC, così non si scontrano. Prefisso modificabile nel Preset.
+- I dati della proforma (Preset, clienti, numerazione) restano **in questo browser**, separati da quelli del PC.
+  Nome, indirizzo, P.IVA, codice fiscale e banca **non** sono scritti nel codice, perché il sito è pubblico: si inseriscono una volta nel Preset della scheda Proforma, oppure con «Importa backup» del Preset esportato dal PC.
+  L'IBAN viene ripreso da solo dai vecchi dati delle proforma PF.
+- **Invia al PC** (Archivio) manda il preventivo a WRAPPO per PC, come nella 3.3.0. **Scarica per proforma** resta.
+
 ## Versione 3.3.0: collegamento con l'app proforma
 Le fatture proforma ora si creano nell'**app proforma** (WRAPPO per PC), non più qui.
 

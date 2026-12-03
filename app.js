@@ -26,8 +26,8 @@ if(!D.mats.some(m=>m.t==="r"))D.mats.push({n:"Forex 3 mm (lastra)",t:"r",w:153,l
 const save=()=>{try{localStorage.setItem("prev_v1",JSON.stringify(D))}catch(e){}};
 let img=null,aspect=null,hasFile=false;
 
-function tab(n){[1,2,3,4,5,6].forEach(i=>{$("p"+i).classList.toggle("hide",i!==n);$("t"+i).classList.toggle("on",i===n)});if(n===1)calc();if(n===4)renderArchive();if(n===5)shipCalc();if(n===6&&window.lstShow)lstShow()}
-[1,2,3,4,5,6].forEach(i=>$("t"+i).onclick=()=>tab(i));
+function tab(n){[1,2,3,4,5,6,7].forEach(i=>{$("p"+i).classList.toggle("hide",i!==n);$("t"+i).classList.toggle("on",i===n)});if(n===1)calc();if(n===4)renderArchive();if(n===5)shipCalc();if(n===6&&window.lstShow)lstShow()}
+[1,2,3,4,5,6,7].forEach(i=>$("t"+i).onclick=()=>tab(i));
 
 function buildSettings(){const g=$("set");g.innerHTML="";
 GROUPS.forEach(gr=>{const c=document.createElement("div");c.className="card";c.innerHTML="<h2>"+gr[0]+"</h2>";
@@ -254,11 +254,19 @@ function pfPayload(it){const items=[];
   return {kind:"wrappo-proforma",version:1,date:new Date().toISOString(),from:"preventivatore "+APP_VERSION,quote:{num:it.num,client:it.client||"",model:it.model||"",bollo:!!it.bollo,items}}}
 const b64url=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 function pfLink(it){const u=((D.pf&&D.pf.url)||"").trim();return u?u.split("#")[0]+"#p="+b64url(JSON.stringify(pfPayload(it))):""}
-function makeProforma(it){const u=pfLink(it);
-  if(!u){setHint("Imposta l'indirizzo dell'app proforma in Impostazioni, oppure usa «Scarica per proforma».");return}
+/* «Crea proforma»: scheda Proforma di questo sito (stessa proforma del PC, numeri PROW-AA-N, dati in questo browser) */
+let PFREADY=false;const PFWAIT=[];
+window.addEventListener("message",e=>{const f=$("pfFrame");if(!f||e.source!==f.contentWindow||!e.data)return;
+  if(e.data.type==="wrappo-pf-ready"){PFREADY=true;PFWAIT.splice(0).forEach(m=>f.contentWindow.postMessage(m,"*"))}
+  if(e.data.type==="wrappo-pf-done"&&e.data.num){const it=Q.items.find(x=>x.id===e.data.id);if(it){it.pfOn={num:e.data.num,date:new Date().toISOString()};saveQ();renderArchive()}setHint("Proforma "+e.data.num+" creata dal preventivo.")}});
+function makeProforma(it){closeDoc();tab(7);const m={type:"wrappo-pf",id:it.id,payload:pfPayload(it)},f=$("pfFrame");
+  if(PFREADY&&f.contentWindow)f.contentWindow.postMessage(m,"*");else PFWAIT.push(m)}
+/* «Invia al PC»: apre WRAPPO per PC (pagina «ricevi») con i dati nell'indirizzo dopo # */
+function sendToPc(it){const u=pfLink(it);
+  if(!u){setHint("Imposta l'indirizzo di WRAPPO per PC in Impostazioni, oppure usa «Scarica per proforma».");return}
   it.pfSent=new Date().toISOString();saveQ();renderArchive();
   window.open(u,"_blank","noopener");
-  setHint("Preventivo n. "+it.num+" inviato all'app proforma: conferma in WRAPPO. Se non si apre (WRAPPO chiuso o sei sul telefono), usa «Scarica per proforma».")}
+  setHint("Preventivo n. "+it.num+" inviato a WRAPPO per PC: conferma lì. Se non si apre (WRAPPO chiuso o sei sul telefono), usa «Scarica per proforma».")}
 function downloadPf(it){const nm=("per-proforma-"+it.num+(it.client?"-"+it.client:"")).replace(/[^\wÀ-ſ-]+/g,"_")+".json";
   downloadBytes(new TextEncoder().encode(JSON.stringify(pfPayload(it),null,1)),nm,"application/json");
   it.pfSent=new Date().toISOString();saveQ();renderArchive();setHint("File "+nm+" scaricato: in WRAPPO apri Proforma → «Importa preventivo (file)».")}
@@ -328,16 +336,17 @@ if(!items.length){const r=document.createElement("tr"),c=document.createElement(
 items.forEach(x=>{const r=document.createElement("tr");
 const td=(txt,cls)=>{const c=document.createElement("td");c.textContent=txt;if(cls)c.className=cls;r.appendChild(c);return c};
 const ck=document.createElement("td");if(x.kind!=="combo"){const cb=document.createElement("input");cb.type="checkbox";cb.checked=SELQ.has(x.id);cb.style.width="auto";cb.setAttribute("aria-label","Seleziona "+x.num);cb.onchange=()=>{if(cb.checked)SELQ.add(x.id);else SELQ.delete(x.id);renderArchive()};ck.appendChild(cb)}r.appendChild(ck);
-const n=td(x.num);if(x.kind==="combo"){const b=document.createElement("span");b.className="chip ok";b.style.marginLeft="6px";b.textContent="Unione";n.appendChild(b)}if(x.pf){const b=document.createElement("small");b.className="mu";b.style.display="block";b.textContent="Vecchia proforma "+x.pf.num;n.appendChild(b)}if(x.pfSent){const b=document.createElement("small");b.className="mu";b.style.display="block";b.textContent="Inviato alla proforma il "+new Date(x.pfSent).toLocaleDateString("it-IT");n.appendChild(b)}if(x.kind!=="combo"&&x.merged){const b=document.createElement("small");b.className="mu";b.style.display="block";b.textContent="unito in "+x.merged;n.appendChild(b)}
+const n=td(x.num);if(x.kind==="combo"){const b=document.createElement("span");b.className="chip ok";b.style.marginLeft="6px";b.textContent="Unione";n.appendChild(b)}if(x.pf){const b=document.createElement("small");b.className="mu";b.style.display="block";b.textContent="Vecchia proforma "+x.pf.num;n.appendChild(b)}if(x.pfOn){const b=document.createElement("small");b.className="mu";b.style.display="block";b.textContent="Proforma "+x.pfOn.num;n.appendChild(b)}if(x.pfSent){const b=document.createElement("small");b.className="mu";b.style.display="block";b.textContent="Inviato al PC il "+new Date(x.pfSent).toLocaleDateString("it-IT");n.appendChild(b)}if(x.kind!=="combo"&&x.merged){const b=document.createElement("small");b.className="mu";b.style.display="block";b.textContent="unito in "+x.merged;n.appendChild(b)}
 td(new Date(x.created).toLocaleDateString("it-IT"));td(x.client||"–");td(x.model||"–");td(eur(x.total),"r");
 const sc=document.createElement("td"),sel=document.createElement("select");["Bozza","Inviato","Accettato","Rifiutato"].forEach(s=>{const o=document.createElement("option");o.textContent=s;sel.appendChild(o)});sel.value=x.status;sel.onchange=()=>{x.status=sel.value;saveQ();renderArchive()};sc.appendChild(sel);r.appendChild(sc);
 const ac=document.createElement("td");
 const b1=document.createElement("button");b1.className="btn";b1.textContent="Apri";b1.onclick=()=>{if(x.kind==="combo"){openCombo(x,false)}else{CURQ=x;restore(x.state);tab(1);setHint("Aperto n. "+x.num)}};
 const b2=document.createElement("button");b2.className="btn";b2.textContent="Elimina";b2.style.marginLeft="6px";let armed=false;
 b2.onclick=()=>{if(!armed){armed=true;b2.textContent="Sicuro?";setTimeout(()=>{armed=false;b2.textContent="Elimina"},3000)}else{if(x.kind==="combo")Q.items.forEach(y=>{if(y.merged===x.num)delete y.merged});Q.items=Q.items.filter(y=>y.id!==x.id);SELQ.delete(x.id);if(CURQ&&CURQ.id===x.id)CURQ=null;saveQ();renderArchive()}};
-const b3=document.createElement("button");b3.className="btn";b3.textContent="Crea proforma";b3.title="Apre l'app proforma (WRAPPO per PC) con i dati di questo preventivo";b3.onclick=()=>makeProforma(x);
+const b3=document.createElement("button");b3.className="btn";b3.textContent="Crea proforma";b3.title="Crea la fattura proforma nella scheda Proforma";b3.onclick=()=>makeProforma(x);
+const b6=document.createElement("button");b6.className="btn";b6.textContent="Invia al PC";b6.title="Apre WRAPPO per PC con i dati di questo preventivo (WRAPPO deve essere aperto)";b6.onclick=()=>sendToPc(x);
 const b4=document.createElement("button");b4.className="btn";b4.textContent="Scarica per proforma";b4.title="File da importare nell'app proforma (anche da telefono o con WRAPPO chiuso)";b4.onclick=()=>downloadPf(x);
-ac.className="qact";ac.appendChild(b1);ac.appendChild(b3);ac.appendChild(b4);
+ac.className="qact";ac.appendChild(b1);ac.appendChild(b3);ac.appendChild(b6);ac.appendChild(b4);
 if(x.pf){const b5=document.createElement("button");b5.className="btn";b5.textContent="Vecchia proforma";b5.title="Proforma "+x.pf.num+" creata con la versione precedente";b5.onclick=()=>oldPf(x);ac.appendChild(b5)}
 ac.appendChild(b2);r.appendChild(ac);t.appendChild(r)})}
 function combineSel(){const parts=Q.items.filter(x=>SELQ.has(x.id)&&x.kind!=="combo");
@@ -426,9 +435,9 @@ catch(e){hint.textContent="Impossibile controllare ora (sei offline?)."}};
 })();
 
 function buildPfSettings(){const g=$("set"),c=document.createElement("div");c.className="card";
-c.innerHTML="<h2>Fatture proforma</h2><div class='mu' style='margin-bottom:10px'>Le proforma si creano nell’app proforma (WRAPPO per PC): «Crea proforma» la apre con i dati del preventivo, «Scarica per proforma» crea un file da importare lì (Proforma → «Importa preventivo (file)»). I dati di pagamento qui sotto servono solo per rivedere le vecchie proforma PF.</div>";
+c.innerHTML="<h2>Fatture proforma</h2><div class='mu' style='margin-bottom:10px'>«Crea proforma» la crea nella scheda <b>Proforma</b> di questo sito (i tuoi dati, IBAN e logo si impostano lì, in «Preset»; numeri PROW-AA-N). «Invia al PC» la manda a WRAPPO per PC (numeri PRO-AA-N), «Scarica per proforma» crea un file da importare lì (Proforma → «Importa preventivo (file)»). I dati di pagamento qui sotto servono solo per rivedere le vecchie proforma PF.</div>";
 const w=document.createElement("div");w.className="grid";w.style.gridTemplateColumns="1fr";
-[["url","Indirizzo dell’app proforma (WRAPPO per PC: http://127.0.0.1:47824/ricevi)"],["intest","Intestatario"],["piva","Partita IVA"],["banca","Banca"],["iban","IBAN"],["note","Nota aggiuntiva (facoltativa)"]].forEach(f=>{const l=document.createElement("label");l.textContent=f[1];const i=document.createElement("input");i.type="text";i.value=D.pf[f[0]]||"";i.oninput=()=>{D.pf[f[0]]=i.value;save()};l.appendChild(i);w.appendChild(l)});
+[["url","Indirizzo di WRAPPO per PC (per «Invia al PC»: http://127.0.0.1:47824/ricevi)"],["intest","Intestatario"],["piva","Partita IVA"],["banca","Banca"],["iban","IBAN"],["note","Nota aggiuntiva (facoltativa)"]].forEach(f=>{const l=document.createElement("label");l.textContent=f[1];const i=document.createElement("input");i.type="text";i.value=D.pf[f[0]]||"";i.oninput=()=>{D.pf[f[0]]=i.value;save()};l.appendChild(i);w.appendChild(l)});
 c.appendChild(w);g.appendChild(c)}
 buildSettings();
 
