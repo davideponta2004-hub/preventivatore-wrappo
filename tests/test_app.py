@@ -174,7 +174,8 @@ with sync_playwright() as p:
     # impostazioni tariffe e aggiornamenti
     pg.click("#t3"); pg.wait_for_timeout(100)
     check("tariffe spedizioni in impostazioni", pg.locator("#shT tr").count() == 8, pg.locator("#shT tr").count())
-    check("versione mostrata", "4.0.0" in pg.inner_text("#verTxt"))
+    check("versione mostrata", "4.1.0" in pg.inner_text("#verTxt"))
+    check("sincronizzazione: sezione presente e non collegata", "Sincronizzazione PC e link" in pg.inner_text("#set") and pg.evaluate("!syncState().rt") and pg.locator("#syLogin").count() == 1)
     pg.click("#verBtn"); pg.wait_for_timeout(100)
     check("controllo aggiornamenti versione PC", "sostituisci" in pg.inner_text("#verHint"))
     bk = pg.evaluate("JSON.parse(JSON.stringify(D)).ship.carriers.length")

@@ -35,7 +35,7 @@ function buildSettings(){const g=$("set");g.innerHTML="";
 GROUPS.forEach(gr=>{const c=document.createElement("div");c.className="card";c.innerHTML="<h2>"+gr[0]+"</h2>";
 const w=document.createElement("div");w.className="grid";w.style.gridTemplateColumns="1fr 1fr";
 gr[1].forEach(f=>{const l=document.createElement("label");l.textContent=f[1];const i=document.createElement("input");i.type="number";i.step="any";i.value=D.s[f[0]];i.oninput=()=>{D.s[f[0]]=parseFloat(i.value)||0;save();renderAnn()};l.appendChild(i);w.appendChild(l)});
-c.appendChild(w);g.appendChild(c)});if(window.buildShipSettings)buildShipSettings();if(window.buildPacklinkSettings)buildPacklinkSettings();if(window.buildCompSettings)buildCompSettings();if(window.buildLinkSettings)buildLinkSettings()}
+c.appendChild(w);g.appendChild(c)});if(window.buildShipSettings)buildShipSettings();if(window.buildPacklinkSettings)buildPacklinkSettings();if(window.buildCompSettings)buildCompSettings();if(window.buildLinkSettings)buildLinkSettings();if(window.buildSyncSettings)buildSyncSettings()}
 
 function buildMats(){const t=$("mt");
 t.innerHTML="<tr><th>Nome</th><th>Tipo</th><th>Largh. (cm)</th><th>Lungh. (m)</th><th>Prezzo (€)</th><th class='r'>€/m</th><th class='r'>€/m²</th><th></th></tr>";

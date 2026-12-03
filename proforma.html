@@ -800,6 +800,17 @@ window.addEventListener("message", e => {
 });
 try{ if(parent !== window) parent.postMessage({type: "wrappo-pf-ready"}, "*"); }catch(err){}
 
+/* dati cambiati dalla pagina madre (sincronizzazione PC ↔ link, backup): aggiorna anche qui,
+   altrimenti il prossimo salvataggio riscriverebbe i valori vecchi */
+window.addEventListener("storage", e => {
+  if(e.storageArea !== localStorage || !e.newValue) return;
+  try{
+    if(e.key === "preset"){ preset = Object.assign({}, DEFAULT_PRESET, JSON.parse(e.newValue)); if(inv){ loadForm(); update(); } }
+    else if(e.key === "counter"){ const n = +JSON.parse(e.newValue) || 0; if(n > counter) counter = n; }
+    else if(e.key === "clients"){ const c = JSON.parse(e.newValue); if(Array.isArray(c)){ clients = c; renderClients(); } }
+  }catch(err){}
+});
+
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2200); }
 
 document.querySelector(".editor").addEventListener("input", e => { if(e.target.closest("#items")||e.target.type==="file") return; update(); });

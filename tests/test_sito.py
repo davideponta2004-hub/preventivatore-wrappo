@@ -37,6 +37,31 @@ OLD_Q = {"counter": {"2026": 2}, "items": [
      "pf": {"num": "PF-2026-001", "date": "2026-11-04T10:00:00Z"}, "lines": [["Stampa digitale su Vinile monomerico", "10 copie da 10 × 10 cm"]],
      "state": {"cli": "Bianchi", "W": "10", "H": "10", "N": "10", "matN": "Vinile monomerico"}}]}
 
+# cloud finto (stesse chiamate di Supabase: /auth/v1/token e /rest/v1/wrappo_sync)
+FAKE = "https://cloud-finto.test"
+CLOUD = {}
+import datetime; Y = str(datetime.date.today().year)
+def fake_cloud(route, request):
+    from urllib.parse import urlparse, parse_qs
+    u, m = request.url, request.method
+    hdr = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Content-Type": "application/json"}
+    if m == "OPTIONS": return route.fulfill(status=204, headers=hdr)
+    if "/auth/v1/token" in u:
+        bd = json.loads(request.post_data or "{}")
+        if "grant_type=password" in u and not (bd.get("email") == "prova@esempio.it" and bd.get("password") == "segreta-123"):
+            return route.fulfill(status=400, headers=hdr, body=json.dumps({"error_description": "Invalid login credentials"}))
+        return route.fulfill(status=200, headers=hdr, body=json.dumps({"access_token": "AT", "refresh_token": "RT", "expires_in": 3600, "user": {"id": "u1", "email": "prova@esempio.it"}}))
+    if request.headers.get("authorization") != "Bearer AT": return route.fulfill(status=401, headers=hdr, body="{}")
+    qs = parse_qs(urlparse(u).query)
+    if m == "GET":
+        rows = list(CLOUD.values())
+        if "k" in qs:
+            want = re.findall(r'"([^"]*)"', qs["k"][0]); rows = [r for r in rows if r["k"] in want]
+        cols = qs["select"][0].split(",")
+        return route.fulfill(status=200, headers=hdr, body=json.dumps([{c: r.get(c) for c in cols} for r in rows]))
+    for r in json.loads(request.post_data): CLOUD[r["k"]] = r
+    return route.fulfill(status=201, headers=hdr, body="")
+
 with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(accept_downloads=True, viewport={"width": 1250, "height": 1000})
     pg = ctx.new_page()
@@ -45,7 +70,7 @@ with sync_playwright() as p:
     pg.goto(URL); pg.wait_for_timeout(800)
     num = lambda s: float(s.replace(" ", " ").replace(".", "").replace(",", ".").replace("€", "").strip())
     pg.click("#t3"); pg.wait_for_timeout(150)
-    check("sito: versione 4.0.0", "4.0.0" in pg.inner_text("#verTxt"))
+    check("sito: versione 4.1.0", "4.1.0" in pg.inner_text("#verTxt"))
     check("sito: è riconosciuto come sito (non PC)", pg.evaluate("IS_PC") is False)
     check("sito: impostazione collegamento con WRAPPO per PC", "Collegamento con WRAPPO per PC" in pg.inner_text("#set"))
     tabs = pg.inner_text(".seg")
@@ -127,6 +152,45 @@ with sync_playwright() as p:
     fp.evaluate("makeProforma(Q.items[0])"); fp.wait_for_timeout(1000)
     check("da file://: Crea proforma funziona", "Gialli" in fp.frame_locator("#pfFrame").locator("#vClient").inner_text())
     check("da file://: numero della proforma salvato nel preventivo", (fp.evaluate("Q.items[0].pf&&Q.items[0].pf.num") or "").startswith("PROW-"))
+
+    # sincronizzazione PC ↔ link con un cloud FINTO (nessun dato va su internet)
+    def sctx(name):
+        c = b.new_context(viewport={"width": 1250, "height": 1000}); c.route(FAKE + "/**", fake_cloud)
+        s = c.new_page(); s.on("pageerror", lambda e: errs.append(name + " " + str(e))); s.goto(URL); s.wait_for_timeout(900); return c, s
+    def mkq(s, cli):
+        s.fill("#cli", cli); s.fill("#W", "10"); s.fill("#H", "10"); s.fill("#N", "20"); s.wait_for_timeout(300); s.click("#saveQ"); s.wait_for_timeout(200)
+    def login(s, pw):
+        s.click("#t3"); s.wait_for_timeout(200); s.click("#syCard summary"); s.fill("#syUrl", FAKE)
+        s.fill("#syEmail", "prova@esempio.it"); s.fill("#syPass", pw); s.click("#syLogin"); s.wait_for_timeout(2000)
+    ca, A = sctx("A"); mkq(A, "Alfa")
+    A.evaluate("D.mats[0].p=123.45;save();lsSet('preset',Object.assign(lsGet('preset')||{},{name:'Ditta Sync',prefix:'PRO'}));lsSet('counter',7);0")
+    login(A, "sbagliata")
+    check("sync: password sbagliata → messaggio, niente inviato", "sbagliate" in A.inner_text("#syStat") and not CLOUD, A.inner_text("#syStat"))
+    login(A, "segreta-123")
+    ks = sorted(CLOUD)
+    check("sync: primo dispositivo invia tutto", "D" in ks and "qc" in ks and "pf:preset" in ks and "pf:counter:PRO" in ks and any(CLOUD[k]["v"] and CLOUD[k]["v"].get("client") == "Alfa" for k in ks if k.startswith("q:")), ks)
+    check("sync: prefisso proforma non inviato", "prefix" not in CLOUD["pf:preset"]["v"])
+    check("sync: password mai salvata", "segreta-123" not in A.evaluate("JSON.stringify(localStorage)"))
+    check("sync: stato collegato", "Sincronizzato" in A.inner_text("#syStat") and "prova@esempio.it" in A.inner_text("#syCard"), A.inner_text("#syCard"))
+    cb, B = sctx("B"); mkq(B, "Beta")
+    dlg = []; B.on("dialog", lambda d: (dlg.append(d.message), d.accept()))
+    login(B, "segreta-123")
+    bs = B.evaluate("({p:D.mats[0].p,q:Q.items.map(x=>x.client+'='+x.num+'|'+(x.note||'')).sort(),pre:lsGet('preset'),fr:document.getElementById('pfFrame').contentWindow.document.getElementById('pName').value})")
+    check("sync: secondo dispositivo chiede se usare i dati del cloud", len(dlg) == 1 and "cloud" in dlg[0], dlg)
+    check("sync: materiali e impostazioni arrivati", bs["p"] == 123.45, bs["p"])
+    check("sync: preventivi uniti, numero doppio rinumerato", len(bs["q"]) == 2 and bs["q"][0].startswith("Alfa=" + Y + "-001") and bs["q"][1].startswith("Beta=" + Y + "-002") and "era n. " + Y + "-001" in bs["q"][1], bs["q"])
+    check("sync: preset proforma arrivato, prefisso del sito tenuto", bs["pre"]["name"] == "Ditta Sync" and bs["pre"]["prefix"] == "PROW" and bs["fr"] == "Ditta Sync", (bs["pre"].get("name"), bs["pre"].get("prefix"), bs["fr"]))
+    A.evaluate("wrappoSync()")
+    check("sync: il preventivo dell'altro dispositivo arriva", A.evaluate("Q.items.some(x=>x.client==='Beta'&&x.num==='2026-002')&&Q.counter[2026]===2"))
+    A.evaluate("Q.items.splice(Q.items.findIndex(x=>x.client==='Alfa'),1);saveQ();0"); A.evaluate("wrappoSync()"); B.evaluate("wrappoSync()")
+    check("sync: preventivo eliminato sparisce anche sull'altro", B.evaluate("Q.items.map(x=>x.client)") == ["Beta"], B.evaluate("Q.items.map(x=>x.client)"))
+    B.evaluate("Q.items[0].client='Beta modificato';Q.items[0].updated=new Date().toISOString();saveQ();0"); B.wait_for_timeout(3800)
+    A.evaluate("wrappoSync()")
+    check("sync: modifica inviata da sola dopo il salvataggio", A.evaluate("Q.items[0].client") == "Beta modificato", A.evaluate("Q.items[0].client"))
+    check("sync: contatore proforma separato per prefisso", "pf:counter:PRO" in CLOUD and B.evaluate("lsGet('counter')") != 7)
+    B.click("#t3"); B.wait_for_timeout(200); B.click("#syOut"); B.wait_for_timeout(300)
+    check("sync: Esci scollega il dispositivo", B.evaluate("!syncState().rt") and B.locator("#syLogin").count() == 1)
+    ca.close(); cb.close()
 
     check("nessun errore in console", not errs, errs[:3])
     b.close()
