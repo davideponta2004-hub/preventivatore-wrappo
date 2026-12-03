@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preventivatore WRAPPO</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230f120d%22/%3E%3Cpath d=%22M8 18h11l4 20 6-20h6l6 20 4-20h11l-9 30H40l-5-16-5 16H18z%22 fill=%22%23eaff00%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f120d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WRAPPO">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="updBar" class="noprint hide"><span id="updTxt"></span> <button class="btn p" id="updBtn">Ricarica ora</button></div>
+<main>
+<header><img class="logoimg" id="hLogo" alt="WRAPPO">
+<div class="seg noprint"><button id="t1" class="on">Preventivo</button><button id="t2">Materiali</button><button id="t4">Archivio</button><button id="t5">Spedizioni</button><button id="t6">Listino online</button><button id="t3">Impostazioni</button></div></header>
+
+<section id="p1"><div class="cols">
+<div>
+<div class="card"><h2>Lavoro</h2><div class="grid" style="grid-template-columns:1fr 1fr">
+<label>Cliente<input type="text" id="cli" placeholder="Nome e cognome o ditta"></label>
+<label style="position:relative">Veicolo o oggetto (modello)<input type="text" id="mod" autocomplete="off" placeholder="es. Fiat Ducato L2H2, vetrina 3×2 m"><div id="vList"></div></label></div>
+<label class="sw">Veicolo completo (wrap integrale)<input type="checkbox" id="vFull"></label>
+<div id="vBox" class="hide" style="margin-top:10px"><div class="mu" id="vInfo"></div>
+<label id="vManL" class="hide" style="margin-top:8px">Metri quadri di pellicola (a mano)<input type="number" id="vMan" min="0" step="0.5" placeholder="es. 30"></label></div></div>
+
+<div class="card"><h2><span class="n">1</span>File da stampare <span class="mu">(facoltativo)</span></h2>
+<label class="drop" id="drop"><input type="file" id="file" accept="image/*,.pdf,.svg">
+<div class="thumb" id="thumb">⬆</div>
+<div><b id="fname">Carica o trascina il file</b><span>PDF, PNG, JPG, SVG: le misure vengono lette dal file. Non hai ancora la grafica? Salta e inserisci le misure al punto 2.</span></div></label>
+<div id="detect"></div></div>
+
+<div class="card"><h2><span class="n">2</span>Misure e copie</h2>
+<div class="grid">
+<label>Larghezza (cm)<input type="number" id="W" value="50" min="0" step="0.1"></label>
+<label>Altezza (cm)<input type="number" id="H" value="30" min="0" step="0.1"></label>
+<label>Copie<input type="number" id="N" value="10" min="1" step="1"></label>
+<label>Distanza (cm)<input type="number" id="gap" value="1" min="0" step="0.1"></label>
+<label>DPI di riserva<input type="number" id="dpi" value="72" min="1"></label>
+</div>
+<label class="sw">Mantieni proporzioni<input type="checkbox" id="lock" checked></label></div>
+
+<div class="card"><h2><span class="n">3</span>Materiale e lavorazioni</h2>
+<div class="grid" style="grid-template-columns:1fr 1fr">
+<label>Materiale<select id="mat"></select></label>
+<label>Laminato<select id="lam"></select></label></div>
+<label class="sw">Taglio con plotter<input type="checkbox" id="cut" checked></label></div>
+
+<div class="card"><h2><span class="n">4</span>Cartellonistica</h2>
+<label class="sw" style="margin-top:0">Pannelli rigidi e insegne<input type="checkbox" id="sg"></label>
+<div id="sgBox" class="hide" style="margin-top:14px">
+<label>Supporto<select id="sup"></select></label>
+<label class="sw">Accoppiatura della stampa sul pannello<input type="checkbox" id="sgMount" checked></label>
+<label class="sw">Taglio e sagomatura dei pannelli<input type="checkbox" id="sgCut" checked></label>
+<label class="sw">Installazione in loco<input type="checkbox" id="sgInst"></label>
+<div class="mu" style="margin-top:10px" id="sgInfo"></div></div></div>
+
+<div class="card"><h2><span class="n">5</span>Grafica</h2>
+<label class="sw" style="margin-top:0">Serve la realizzazione della grafica<input type="checkbox" id="gfx"></label>
+<div id="gfxBox" class="hide" style="margin-top:14px"><div class="grid" style="grid-template-columns:1fr 1fr">
+<label>Ore di lavoro grafico<input type="number" id="gfxH" value="2" min="0" step="0.5"></label>
+<label>Prezzo fisso (€), facoltativo<input type="number" id="gfxFix" min="0" step="1" placeholder="es. 150"></label></div>
+<div class="mu" style="margin-top:10px">Con un prezzo fisso, ore × tariffa grafica non viene usato. La tariffa si cambia in Impostazioni.</div></div></div>
+
+<div class="card"><h2><span class="n">6</span>Applicazione</h2>
+<label class="sw" style="margin-top:0">Il cliente vuole l’applicazione del materiale<input type="checkbox" id="app"></label>
+<div id="appBox" class="hide" style="margin-top:14px">
+<div class="grid" style="grid-template-columns:1fr 1fr">
+<label>Superficie da applicare (m²)<input type="number" id="appArea" step="0.1" min="0"></label>
+<label>Complessità<select id="appCx"><option value="0">Piana (vetrofanie, pannelli)</option><option value="1" selected>Media (fiancate, grafiche)</option><option value="2">Alta (wrap completo, curve)</option></select></label>
+<label>Smontaggio componenti<select id="appDis"><option value="0">Nessuno</option><option value="1">Parziale (maniglie, loghi, fari)</option><option value="2">Completo (paraurti, specchietti)</option></select></label>
+<label>Trasferta (km di andata)<input type="number" id="appKm" value="0" min="0"></label></div>
+<label class="sw">Rimozione vecchia pellicola o adesivi<input type="checkbox" id="appStrip"></label>
+<label class="sw">Superficie critica o rovinata (+20% ore)<input type="checkbox" id="appBad"></label>
+<div class="mu" style="margin-top:12px">Il calcolo include lavaggio, sgrassaggio e preparazione, posa e rifiniture. La superficie parte dall’area stampata.</div>
+<button type="button" class="btn" id="appSync" style="margin-top:10px">Usa l’area stampata</button></div></div>
+
+<div class="card"><h2><span class="n">7</span>Imprevisti e rifacimenti</h2>
+<label class="sw" style="margin-top:0">Accantona una quota per errori di stampa o posa<input type="checkbox" id="err" checked></label>
+<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:14px">
+<label>Materiale da ristampare (%)<input type="number" id="errM" value="5" min="0" step="0.5"></label>
+<label>Posa da rifare (%)<input type="number" id="errL" value="5" min="0" step="0.5"></label></div>
+<div class="mu" style="margin-top:10px" id="errHint"></div></div>
+<div class="card"><h2><span class="n">8</span>Spedizione (facoltativa)</h2>
+<div class="grid" style="grid-template-columns:1fr 2fr"><label>Importo (€)<input type="number" id="shipC" min="0" step="0.01" placeholder="0"></label><label>Descrizione<input type="text" id="shipL" placeholder="es. BRT Standard → Milano"></label></div>
+<div class="mu" style="margin-top:10px">Addebitata al cliente al costo reale, senza ricarico. Usa la scheda <b>Spedizioni</b> per confrontare i corrieri e inserire il prezzo qui.</div></div>
+</div>
+
+<div class="sticky">
+<div class="hero"><small>Prezzo · regime forfettario, senza IVA</small><div class="price" id="price">–</div><div class="sub" id="psub"></div><div class="sub" id="range" style="margin-top:6px;color:#b4ff2e"></div><div class="kpi" id="kpi"></div></div>
+<div class="card"><h2>Disposizione sul rotolo</h2><canvas id="cv" width="900" height="300"></canvas><div id="lay" class="mu" style="margin-top:8px"></div></div>
+<div class="card"><div id="jobHead" class="mu" style="margin-bottom:10px"></div><details open><summary>Dettaglio costi</summary><div class="sc" style="margin-top:6px"><table id="res"></table></div></details>
+<div class="noprint" style="margin-top:14px"><button class="btn p" id="openDoc">Anteprima ed esporta preventivo</button> <button class="btn" id="saveQ">Salva nell’archivio</button> <button class="btn" id="newQ">Nuovo preventivo</button> <span class="mu" id="saveHint"></span></div></div>
+</div></div></section>
+
+<section id="p2" class="hide"><div class="card"><h2>Materiali e costi</h2>
+<p class="mu" style="margin-top:-6px">Inserisci i rotoli come li compri: il programma ricava €/m lineare e €/m². I valori iniziali sono esempi da sostituire.</p>
+<div class="sc"><table id="mt"></table></div>
+<p><button class="btn" id="addm">+ Aggiungi materiale</button></p></div></section>
+
+<section id="p4" class="hide"><div class="card"><h2>Archivio preventivi</h2>
+<div class="grid" style="grid-template-columns:2fr 1fr;margin-bottom:10px"><label>Cerca (numero, cliente, veicolo)<input type="search" id="qSearch" placeholder="es. Rossi, Ducato, 2026-003"></label>
+<label>Stato<select id="qFilter"><option value="">Tutti</option><option>Bozza</option><option>Inviato</option><option>Accettato</option><option>Rifiutato</option></select></label></div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><button class="btn p" id="qMerge" disabled>Unisci selezionati</button><span class="mu" id="qMergeHint">Spunta due o più lavori dello stesso cliente per creare un unico preventivo.</span></div>
+<div id="qSum" class="mu" style="margin-bottom:8px"></div><div class="sc"><table id="qTab"></table></div></div></section>
+<section id="p5" class="hide"><div class="card"><h2>Calcolatore spedizioni</h2>
+<div class="mu" style="margin-bottom:12px">Partenza fissa: <b>Via Levada 60/B, 33079 Sesto al Reghena (PN)</b>. I prezzi sono <b>indicativi</b>, calcolati con le tariffe modificabili in Impostazioni: sostituiscile con il tuo listino o con i prezzi del tuo contratto/aggregatore.</div>
+<div class="grid" style="grid-template-columns:2fr 1fr 1fr 1.5fr"><label>Indirizzo cliente<input type="text" id="sAddr" placeholder="Via, numero"></label><label>CAP<input type="text" id="sCap" maxlength="5" inputmode="numeric"></label><label>Città<input type="text" id="sCity"></label><label>Provincia<select id="sProv"></select></label></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:12px"><label>Tipo<select id="sType"><option value="box">Pacco</option><option value="tube">Tubo / rotolo</option><option value="pallet">Pallet</option></select></label><label>N. colli<input type="number" id="sN" value="1" min="1" step="1"></label><label>Lunghezza (cm)<input type="number" id="sL" value="60" min="1"></label><label>Larghezza (cm)<input type="number" id="sW" value="40" min="1"></label><label>Altezza (cm)<input type="number" id="sH" value="30" min="1"></label><label>Peso per collo (kg)<input type="number" id="sKg" value="5" min="0.1" step="0.1"></label><label>Valore merce (€)<input type="number" id="sVal" value="0" min="0"></label><label>Data ritiro<input type="date" id="sDate"></label><label>Km andata (consegna diretta)<input type="number" id="sKm" min="0" placeholder="auto"></label></div>
+<div id="sZone" class="mu" style="margin-top:10px"></div></div>
+<div id="sOut"></div></section>
+<section id="p6" class="hide"><div class="card"><h2>Listino online: prezzi €/m² dai tuoi costi</h2>
+<div class="mu" style="margin-bottom:12px">Per ogni prodotto del sito il programma calcola il prezzo con i <b>tuoi costi veri</b> (materiali, inchiostro, macchinari, manodopera, costi fissi, tasse: i prezzi dei materiali non vengono toccati) e lo confronta con una <b>fascia di mercato</b>. Il prezzo consigliato non scende mai sotto il ricarico minimo. Importi senza IVA (forfettario): sul sito mostra lo stesso importo.</div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><label>Ricarico minimo (%)<input type="number" id="lMin" step="1" min="0"></label><label>Ricarico obiettivo (%)<input type="number" id="lTgt" step="1" min="0"></label><label>Area di riferimento (m²)<input type="number" id="lArea" step="0.5" min="0.5"></label></div>
+<div class="mu" style="margin-top:10px" id="lNote"></div></div>
+<div class="card"><div class="sc"><table id="lstT"></table></div>
+<div style="margin-top:12px"><button class="btn" id="lCopy">Copia tabella prezzi</button> <button class="btn" id="lReset">Ripristina fasce di mercato</button> <span class="mu" id="lHint"></span></div>
+<div class="mu" style="margin-top:12px">Le fasce di mercato sono riferimenti trovati online il 03/12/2026 (stampatori e shop, IVA esclusa), spesso per grandi volumi o piccoli pezzi: sono <b>una guida, non un listino</b>. Dove non ho trovato dati la fascia è vuota. Correggile con 2-3 concorrenti della tua zona.</div></div></section>
+<section id="p3" class="hide"><div class="card"><h2>Riepilogo annuale stimato</h2><div id="annSum"></div></div><div class="grid" id="set" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start"></div>
+<div class="card"><h2>Versione e aggiornamenti</h2><div class="mu" id="verTxt" style="margin-bottom:10px"></div><button class="btn" id="verBtn">Controlla aggiornamenti</button> <span class="mu" id="verHint"></span></div>
+<div class="card"><h2>Backup dei dati</h2><div class="mu" style="margin-bottom:10px">Salva in un file materiali, impostazioni e preventivi archiviati. Importare un backup sostituisce i dati attuali.</div>
+<button class="btn" id="bkExp">Esporta backup</button> <label class="btn" style="display:inline-block;margin:0;cursor:pointer">Importa backup<input type="file" id="bkImp" accept=".json,application/json" style="display:none"></label> <span class="mu" id="bkHint"></span></div>
+<p class="mu">Ammortamento orario = prezzo ÷ anni ÷ ore di lavoro annue. I valori si salvano in questo browser.</p></section>
+</main>
+<div id="pbar" class="noprint"><div><small>Prezzo</small><b id="pbP">–</b></div><button class="btn p" id="pbBtn">Anteprima</button></div>
+<div id="doc"><div class="dbar"><button class="btn" id="dClose">Chiudi</button><button class="btn p" id="dPdf">Scarica PDF</button><button class="btn" id="dPf">Crea proforma</button><button class="btn" id="dSave">Salva nell’archivio</button><button class="btn" id="dPrint">Stampa</button><button class="btn" id="dCopy">Copia testo</button><span class="mu" style="color:#cfd6c4" id="dHint"></span><label><input type="checkbox" id="dInt">Includi dettaglio costi interni</label></div><div class="sheet" id="dSheet"></div></div>
+<script src="logo.js"></script>
+<script src="veh.js"></script>
+<script src="pdf.js"></script>
+<script src="ship.js"></script>
+<script src="lst.js"></script>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+</body>
+</html>
