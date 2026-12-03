@@ -22,7 +22,7 @@ Dal link puoi fare tutto quello che fai nel programma per PC:
 - In Archivio ci sono anche "Invia al PC" e "Scarica per proforma", per creare la proforma in WRAPPO per PC.
 - I dati del Preset della proforma (nome, P.IVA, codice fiscale, banca, IBAN) **non** sono nel codice, perché il sito è pubblico. Si inseriscono una volta nella scheda Proforma, oppure con "Importa backup" del Preset esportato dal PC.
 
-I dati restano nel browser di ogni dispositivo. Per spostarli usa Impostazioni → Backup ("Importa e unisci" non cancella niente).
+**Dalla 4.1.0 i dati sono sincronizzati** tra PC e link: Impostazioni → "Sincronizzazione PC e link", accesso con l'utente del progetto cloud (Supabase). Preventivi, materiali, impostazioni e dati della proforma si aggiornano da soli; la chiave Packlink resta su ogni dispositivo. Senza accesso i dati restano solo nel browser: per spostarli usa Impostazioni → Backup ("Importa e unisci" non cancella niente).
 
 ## Come si aggiorna
 Il codice si modifica nel progetto di WRAPPO per PC (cartella `web\`). Poi:
