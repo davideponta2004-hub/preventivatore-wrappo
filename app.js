@@ -128,12 +128,14 @@ $("H").addEventListener("input",()=>{if(aspect&&$("lock").checked)$("W").value=(
 $("cutType").addEventListener("change",calc);
 /* ===== Scelta ecologica in carta: su un vinile propone di passare a un materiale di carta ===== */
 const isPaper=m=>/carta|paper/i.test(m&&m.n||"");
+/* lavoro di wrap (pellicola wrap o veicolo completo): niente carta e niente quantità consigliate, perché più ne fai più costa */
+window.isWrapJob=function(){const m=D.mats[$("mat").value];return $("vFull").checked||/wrap/i.test(m&&m.n||"")};
 const paperIdx=()=>D.mats.findIndex(x=>x.t==="p"&&isPaper(x));
 function ecoSync(){const m=D.mats[$("mat").value],on=$("eco").checked,pi=paperIdx();
   /* se con la scelta ecologica accesa si sceglie a mano un vinile, la scelta si spegne */
   if(on&&m&&!isPaper(m)){$("eco").checked=false}
   const eco=$("eco").checked;
-  $("ecoBox").classList.toggle("hide",!m||(m.t!=="p")||(isPaper(m)&&!eco));
+  $("ecoBox").classList.toggle("hide",!m||(m.t!=="p")||(isPaper(m)&&!eco)||(!eco&&isWrapJob()));
   $("ecoBox").classList.toggle("on",eco);
   $("ecoAdd").classList.toggle("hide",pi>=0||!$("ecoBox").dataset.tried);
   $("ecoHint").textContent=eco?"Stampa su "+(m?m.n:"carta")+": nel preventivo il cliente vede la fogliolina.":"Stampa su carta adesiva al posto del vinile: meno plastica.";
@@ -151,7 +153,7 @@ $("eco").addEventListener("change",()=>{const pi=paperIdx();
 /* prezzo dello stesso lavoro in carta (per proporlo al cliente nei documenti): ricalcola con il materiale di carta e ripristina */
 let ecoBusy=false;
 window.ecoAltPrice=function(){
-  if(ecoBusy||$("ext").checked||$("eco").checked||$("vFull").checked||!LAST)return null;
+  if(ecoBusy||$("ext").checked||$("eco").checked||isWrapJob()||!LAST)return null;
   const m=D.mats[$("mat").value],pi=paperIdx();if(!m||m.t!=="p"||isPaper(m)||pi<0)return null;
   ecoBusy=true;const m0=$("mat").value,l0=$("lam").value,ovS=$("priceOv").value,ov=+ovS||0,ship=Math.max(0,+$("shipC").value||0),cur=LAST.price-ship,calc0=window.PXC?PXC.calc:cur;let alt=null,altOc=null;
   try{$("priceOv").value="";$("mat").value=String(pi);window.FORCE_OC=false;calc();if(LAST)alt=LAST.price-ship;
@@ -724,6 +726,11 @@ setTimeout(()=>{if(D.fixAlt1||!Q.items.length)return;let n=0;
     if(+x.state.priceOv>0&&(p0.ecoAlt||p0.ocAlt)){restore(x.state);if(p0.ecoAlt)p0.ecoAlt=ecoAltPrice()||null;if(p0.ocAlt)p0.ocAlt=ocAltPrice()||null;ch=true}
     if(ch)n++})})}catch(e){console.warn("correzione proposte",e);return}
   D.fixAlt1=true;save();if(n){saveQ();renderArchive()}},1500);
+/* una tantum: i preventivi di wrap salvati prima non propongono più carta né quantità consigliate */
+setTimeout(()=>{if(D.fixWrap1)return;let n=0;
+  Q.items.forEach(x=>{const st=x.state||{};if(x.kind==="combo"||!(st.vFull||/wrap/i.test(st.matN||"")))return;
+    let ch=false;if(x.tiers){x.tiers=null;ch=true}(x.products||[]).forEach(p=>{if(p.ecoAlt){delete p.ecoAlt;ch=true}});if(ch)n++});
+  D.fixWrap1=true;save();if(n){saveQ();renderArchive()}},1700);
 /* correzione una tantum (richiesta utente 2026-12-03): 2026-046 aveva il prezzo a mano preso da una stima online sbagliata (454,31 €) → torna al prezzo calcolato */
 setTimeout(()=>{if(D.fix046)return;const q=Q.items.find(x=>x.num==="2026-046"&&x.state&&x.state.priceOv==="454.31");
   if(q){const th=(q.products||[]).map(p=>p.thumb||null);
@@ -1015,7 +1022,8 @@ window.tierUnit=()=>$("ext")&&$("ext").checked?null:($("sg").checked&&window.SGP
 window.tierRecommend=function(rows){if(!rows||rows.length<2)return -1;const b=rows[0];let best=-1,bs=0;
   rows.forEach((r,i)=>{if(!i)return;const sav=1-r.per/b.per;if(sav>=0.15&&r.price<=b.price*1.6&&sav>bs){bs=sav;best=i}});return best};
 window.computeTiers=function(){
-  if(busy||!LAST||$("vFull").checked)return null;
+  if(!busy&&isWrapJob()){window.TIERS=null;render();return null}
+  if(busy||!LAST)return null;
   busy=true;const N0=$("N").value,ov0=$("priceOv").value,ship=Math.max(0,+$("shipC").value||0),N=Math.max(1,Math.floor(+N0)||1);
   const rows=[];
   try{$("priceOv").value="";window.TIERN0=N;
@@ -1030,7 +1038,8 @@ window.computeTiers=function(){
   const ri=tierRecommend(rows);rows.forEach((r,i)=>r.rec=i===ri);
   window.TIERS=rows;render();return rows};
 function render(){const out=$("tierOut"),rows=window.TIERS;
-  if(!rows||$("vFull").checked){out.innerHTML="<div class='mu'>Non disponibile per il wrap integrale.</div>";return}
+  if(isWrapJob()){out.innerHTML="<div class='mu'>Non disponibile per il wrap: più veicoli o metri fai, più costa (niente sconto sulla quantità).</div>";return}
+  if(!rows){out.innerHTML="";return}
   const anyOn=rows.some(r=>r.online);
   let h="<table style='width:100%'><tr><th>Copie</th><th class='r'>Prezzo</th><th class='r'>A copia</th><th class='r'>Risparmio</th>"+(anyOn?"<th class='r'>Online</th>":"")+"<th></th></tr>";
   rows.forEach((r,i)=>{h+="<tr"+(r.rec?" style='background:var(--soft);font-weight:700'":"")+"><td>"+(r.rec?"★ ":"")+r.q+(i===0?" <span class='mu'>(attuale)</span>":"")+"</td><td class='r'>"+eur(r.price)+"</td><td class='r'>"+eurC(r.per)+"</td><td class='r'>"+(i?"−"+num(r.sav*100,0)+"%":"–")+"</td>"+
@@ -1044,7 +1053,7 @@ function render(){const out=$("tierOut"),rows=window.TIERS;
   out.querySelectorAll("button[data-q]").forEach(b=>b.onclick=()=>{$("N").value=b.dataset.q;$("N").dispatchEvent(new Event("input"));setHint("Quantità impostata a "+b.dataset.q+" copie.")})}
 window.tiersSchedule=function(){if(busy)return;clearTimeout(timer);timer=setTimeout(()=>{computeTiers()},350)};
 /* righe pronte per il cliente (preventivo, PDF, proforma) */
-window.tiersForClient=function(){if(!$("tierShow").checked||$("vFull").checked)return null;const rows=computeTiers()||window.TIERS;if(!rows||rows.length<2)return null;
+window.tiersForClient=function(){if(!$("tierShow").checked||isWrapJob())return null;const rows=computeTiers()||window.TIERS;if(!rows||rows.length<2)return null;
   return rows.map(r=>({q:r.q,price:Math.round(r.price*100)/100,per:Math.round(r.per*1000)/1000,rec:!!r.rec}))};
 tiersSchedule();/* tabella pronta già all'avvio */
 })();

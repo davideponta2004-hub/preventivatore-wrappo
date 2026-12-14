@@ -70,7 +70,7 @@ with sync_playwright() as p:
     pg.goto(URL); pg.wait_for_timeout(800)
     num = lambda s: float(s.replace(" ", " ").replace(".", "").replace(",", ".").replace("€", "").strip())
     pg.click("#t3"); pg.wait_for_timeout(150)
-    check("sito: versione 4.1.0", "4.1.0" in pg.inner_text("#verTxt"))
+    check("sito: versione 4.1.1", "4.1.1" in pg.inner_text("#verTxt"))
     check("sito: è riconosciuto come sito (non PC)", pg.evaluate("IS_PC") is False)
     check("sito: impostazione collegamento con WRAPPO per PC", "Collegamento con WRAPPO per PC" in pg.inner_text("#set"))
     tabs = pg.inner_text(".seg")
