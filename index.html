@@ -114,17 +114,16 @@
 
 <div class="sticky">
 <div class="hero"><small>Prezzo · regime forfettario, senza IVA</small><div class="price" id="price">–</div><div class="sub" id="psub"></div><div class="sub" id="range" style="margin-top:6px;color:#b4ff2e"></div><div class="kpi" id="kpi"></div></div>
-<div class="card noext" id="pxCard"><h2>Prezzo concorrenza online</h2>
-<div class="mu" style="margin:-4px 0 10px">Quanto pagherebbe il tuo cliente comprando lo stesso prodotto online (es. Pixartprinting), IVA compresa. Tu in forfettario non applichi l'IVA: il tuo prezzo è già quello finale, quindi il confronto è diretto.</div>
+<div class="card noext" id="pxCard"><h2>Prezzo consigliato</h2>
 <div id="pxOut"></div>
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px">
-<label>Prodotto da confrontare<select id="compCat"></select></label><input type="hidden" id="pxCli" value="p">
-<label>Sconto sull'online (%)<input type="number" id="pxDisc" value="10" step="1"></label>
-<label>Prezzo finale a mano (€)<input type="number" id="priceOv" min="0" step="0.01" placeholder="calcolato"></label></div>
-<label class="sw">Mostra al cliente il prezzo online barrato e lo sconto<input type="checkbox" id="pxShow" checked></label>
+<input type="hidden" id="pxCli" value="p"><input type="hidden" id="pxDisc" value="10"><input type="hidden" id="pxLvl" value="">
+<details class="noprint" id="pxMore"><summary>Altre opzioni</summary>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:10px">
+<label>Scrivi tu il prezzo (€)<input type="number" id="priceOv" min="0" step="0.01" placeholder="automatico"></label>
+<label>Confronta con<select id="compCat"></select></label></div>
+<label class="sw">Mostra al cliente lo sconto rispetto all'online<input type="checkbox" id="pxShow" checked></label>
 <div class="mu" id="pxShowHint" style="margin-top:4px"></div>
-<div class="noprint" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="pxUse" type="button">Usa prezzo suggerito</button><button class="btn" id="pxReset" type="button">Torna al prezzo calcolato</button></div>
-<details class="noprint" id="pxAddBox" style="margin-top:12px"><summary>＋ Aggiungi un prezzo visto online (migliora la stima)</summary>
+<details id="pxAddBox" style="margin-top:12px"><summary>＋ Aggiungi un prezzo visto online</summary>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:10px">
 <label>Larghezza (cm)<input type="number" id="caW" min="0" step="0.1"></label>
 <label>Altezza (cm)<input type="number" id="caH" min="0" step="0.1"></label>
@@ -133,7 +132,7 @@
 <label>Il prezzo è<select id="caVat"><option value="1">IVA inclusa</option><option value="0">senza IVA</option></select></label>
 <label>Sito / nota<input type="text" id="caNote" placeholder="Pixart, consegna 5 gg"></label></div>
 <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn p" id="caSave" type="button">Salva nel listino</button><button class="btn" id="pxOpen" type="button">Apri Pixartprinting ↗</button><span class="mu" id="caHint">Misure e copie sono già quelle del preventivo: scrivi solo il prezzo.</span></div>
-</details></div>
+</details></details></div>
 <div class="card" id="tierCard"><h2>Quantità consigliate</h2>
 <div class="mu" style="margin:-4px 0 10px">Come fanno i siti online: più copie, prezzo a copia più basso. La riga con ★ è quella che conviene di più al cliente.</div>
 <div id="tierOut" class="sc"></div>

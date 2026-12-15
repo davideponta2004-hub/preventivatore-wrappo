@@ -260,8 +260,9 @@ window.JOB={ext:false,N,W,H,full,film:window.VFILM||0,mat:m.n,matW:m.w,paper:isP
 const totCost=cost+appCost+rsvM+rsvL+gfxC+fixC+sg.c;
 const taxR=s.taxOn?an.rate:0,base=(cost+rsvM+fixC+sg.c)*(1+s.margin/100)+(appCost+rsvL)*(1+s.appMargin/100)+gfxC;
 let price=base/(1-taxR);const minA=price<s.minimum;if(minA)price=s.minimum;
-/* prezzo finale a mano (riquadro Confronto Pixartprinting): sostituisce il calcolato, spedizione esclusa */
-const calcPrice=price,ov=+$("priceOv").value||0;if(ov>0)price=ov;window.PXC={calc:calcPrice,ov,cost:totCost,taxR,N,W,H,film:window.VFILM||0,sg:$("sg").checked};
+/* prezzo finale scelto (riquadro «Prezzo consigliato»): sostituisce il calcolato, spedizione esclusa */
+const calcPrice=price;window.PXC={calc:calcPrice,ov:0,cost:totCost,taxR,N,W,H,film:window.VFILM||0,sg:$("sg").checked};
+const ov=window.pxOv?pxOv(window.PXC):+$("priceOv").value||0;window.PXC.ov=ov;if(ov>0)price=ov;
 const shipC=Math.max(0,+$("shipC").value||0);price+=shipC;const bollo=price>77.47?s.bollo:0,taxAmt=price*taxR;LAST={price,bollo};
 const row=(a,b,c)=>"<tr><td>"+a+(b?"<span class='mu'>"+b+"</span>":"")+"</td><td class='r'>"+c+"</td></tr>",sec=a=>"<tr class='sec'><td colspan='2'>"+a+"</td></tr>";
 let h=sec("Materiali")+row(m.n,num(lenM)+" m × "+eur(perM)+"/m ("+eur(perM2)+"/m²)",eur(matCost));
@@ -282,7 +283,7 @@ if(fixC>0)h+=sec("Costi fissi dell’attività")+row("Quota costi annui (commerc
 h+=sec("Riepilogo")+row("Costo totale","",eur(totCost))+row("Ricarico (utile)",minA?"Applicato importo minimo":"",eur(price-shipC-totCost-taxAmt))+(taxAmt?row("Accantonamento tasse e contributi","≈ "+num(taxR*100,1)+"% del prezzo (imposta sostitutiva + INPS)",eur(taxAmt)):"");
 h+="<tr class='tot'><td>Prezzo (senza IVA, regime forfettario)</td><td class='r'>"+eur(price)+"</td></tr>"+(bollo?row("Marca da bollo","Fattura sopra 77,47 €",eur(bollo))+"<tr class='tot'><td>Totale da pagare</td><td class='r'>"+eur(price+bollo)+"</td></tr>":"");
 $("res").innerHTML=h;$("jobHead").textContent=[$("mod").value&&"Preventivo per: "+$("mod").value,$("cli").value&&"Cliente: "+$("cli").value,new Date().toLocaleDateString("it-IT")].filter(Boolean).join(" · ");
-$("price").textContent=eur(price);$("psub").textContent=(ov>0?"Prezzo impostato a mano (calcolato: "+eur(calcPrice+shipC)+") · ":"")+(bollo?"+ marca da bollo "+eur(bollo)+" · totale "+eur(price+bollo):"Senza IVA · regime forfettario");
+$("price").textContent=eur(price);$("psub").textContent=(ov>0?($("pxLvl").value?"Prezzo "+({lo:"basso",md:"medio",hi:"alto"})[$("pxLvl").value]+" scelto da te":"Prezzo scritto a mano")+" (calcolato: "+eur(calcPrice+shipC)+") · ":"")+(bollo?"+ marca da bollo "+eur(bollo)+" · totale "+eur(price+bollo):"Senza IVA · regime forfettario");
 if(window.pxUpdate)pxUpdate();if(window.tiersSchedule)tiersSchedule();
 $("range").textContent=hasFile?"":"Stima senza file: indicativamente tra "+eur(price*(1-s.rng/100))+" e "+eur(price*(1+s.rng/100));
 const k=(a,b)=>"<div><small>"+a+"</small><b>"+b+"</b></div>";
@@ -339,7 +340,7 @@ function calcExt(){
   if(window.pxUpdate)pxUpdate();if(window.tiersSchedule)tiersSchedule()}
 /* formato biglietto → misure */
 function extFmtApply(){const v=($("extFmt").value||"8.5x5.5").split("x").map(Number);$("lock").checked=false;$("W").value=v[0];$("H").value=v[1]}
-$("ext").addEventListener("change",()=>{if($("ext").checked){extFmtApply();if(!$("mod").value)$("mod").value="Biglietti da visita";if((+$("N").value||0)<50)$("N").value=500}calc()});
+$("ext").addEventListener("change",()=>{if($("ext").checked){if($("pxLvl").value){$("pxLvl").value="";$("priceOv").value=""}extFmtApply();if(!$("mod").value)$("mod").value="Biglietti da visita";if((+$("N").value||0)<50)$("N").value=500}calc()});
 $("extFmt").addEventListener("change",()=>{extFmtApply();calc()});
 ["extSup","extCost","extShip","extMk","extPaper","extDays"].forEach(i=>$(i).addEventListener("input",calc));
 
@@ -632,8 +633,8 @@ $("vFull").addEventListener("change",()=>{$("vBox").classList.toggle("hide",!$("
 $("vMan").addEventListener("input",calc);
 
 /* ===== Archivio preventivi ===== */
-const SNAP=["cli","mod","W","H","N","gap","dpi","cut","lock","sg","sgMount","sgCut","sgInst","gfx","gfxH","gfxFix","app","appArea","appCx","appDis","appKm","appStrip","appBad","err","errM","errL","vFull","vMan","shipC","shipL","compCat","pxCli","pxDisc","priceOv","tierShow","tierQ","pxShow","shipInfo","ext","extFmt","extSup","extCost","extShip","extMk","extPaper","extDays","shipDate","shipDateM","cutType","eco","oc"];
-const PXDEF={cutType:"mezzo",eco:false,oc:false,compCat:"",pxCli:"p",pxDisc:"10",priceOv:"",pxShow:true,tierShow:true,tierQ:"",shipInfo:"",ext:false,extFmt:"8.5x5.5",extSup:"Pixartprinting",extCost:"",extShip:"0",extMk:"30",extPaper:"",extDays:"2",shipDate:"",shipDateM:""};
+const SNAP=["cli","mod","W","H","N","gap","dpi","cut","lock","sg","sgMount","sgCut","sgInst","gfx","gfxH","gfxFix","app","appArea","appCx","appDis","appKm","appStrip","appBad","err","errM","errL","vFull","vMan","shipC","shipL","compCat","pxCli","pxDisc","priceOv","pxLvl","tierShow","tierQ","pxShow","shipInfo","ext","extFmt","extSup","extCost","extShip","extMk","extPaper","extDays","shipDate","shipDateM","cutType","eco","oc"];
+const PXDEF={cutType:"mezzo",eco:false,oc:false,compCat:"",pxCli:"p",pxDisc:"10",priceOv:"",pxLvl:"",pxShow:true,tierShow:true,tierQ:"",shipInfo:"",ext:false,extFmt:"8.5x5.5",extSup:"Pixartprinting",extCost:"",extShip:"0",extMk:"30",extPaper:"",extDays:"2",shipDate:"",shipDateM:""};
 let Q;try{Q=JSON.parse(localStorage.getItem("prev_q1"))}catch(e){Q=null}
 if(!Q||!Array.isArray(Q.items))Q={counter:{},items:[]};
 /* sito 3.4: la proforma online era in it.pfOn → ora come nel PC in it.pf (così «Proforma» riusa lo stesso numero) */
@@ -642,13 +643,14 @@ const saveQ=()=>{try{localStorage.setItem("prev_q1",JSON.stringify(Q))}catch(e){
 const mName=id=>{const m=D.mats[$(id).value];return m?m.n:""};
 function snapshot(){const s={};SNAP.forEach(i=>{const e=$(i);s[i]=e.type==="checkbox"?e.checked:e.value});
 s.matN=mName("mat");s.lamN=$("lam").value!==""?mName("lam"):"";s.supN=$("sup").value!==""?mName("sup"):"";s.areaManual=$("appArea").dataset.m||"";return s}
-function restore(s){window.VSAVE=null;window.VLAST=null;
+function restore(s){window.VSAVE=null;window.VLAST=null;window.PXHOLD=true;
 const byName=(id,n)=>{const i=D.mats.findIndex(m=>m.n===n);$(id).value=i>=0?String(i):(id==="lam"?"":$(id).value)};
 SNAP.forEach(i=>{const e=$(i);if(s[i]===undefined){if(i in PXDEF){if(e.type==="checkbox")e.checked=!!PXDEF[i];else e.value=PXDEF[i]}return}if(e.type==="checkbox")e.checked=!!s[i];else e.value=s[i]});
 byName("mat",s.matN);byName("lam",s.lamN);if(s.supN)byName("sup",s.supN);
 $("appArea").dataset.m=s.areaManual||"";
 ["gfx","sg","app","vFull"].forEach(i=>$(i).dispatchEvent(new Event("change")));
-$("appBox").classList.toggle("hide",!$("app").checked);calc()}
+/* un preventivo riaperto tiene il suo prezzo: il livello scelto si ricalcola solo se poi cambi qualcosa */
+$("appBox").classList.toggle("hide",!$("app").checked);window.PXHOLD=false;window.PXREF=null;calc()}
 function saveQuote(){if(!LAST){setHint("Completa il preventivo prima di salvarlo.");return false}
 const now=new Date(),y=now.getFullYear();let it=CURQ?Q.items.find(x=>x.id===CURQ.id):null;
 if(!it){const n=(Q.counter[y]||0)+1;Q.counter[y]=n;it={id:"q"+Date.now()+Math.random().toString(36).slice(2,6),num:y+"-"+String(n).padStart(3,"0"),created:now.toISOString(),status:"Bozza"};Q.items.unshift(it)}
@@ -979,10 +981,11 @@ function fillCats(){const s=$("compCat"),v=s.value,c=window.PXC,cs=comp().cats,a
   s.innerHTML="<option value=''>"+(a?esc(a.n)+" (scelto in automatico)":"Automatico")+"</option>"+cs.map(x=>"<option value='"+esc(x.id)+"'>"+esc(x.n)+(x.pts.length?"":" · nessun prezzo salvato")+"</option>").join("");
   s.value=[...s.options].some(o=>o.value===v)?v:""}
 
-window.compResult=function(){const j=job();if(!j)return null;const cat=curCat(),f=compFit(cat.pts),pr=compPredict(f,j.area,j.q,cat.pts);
+window.compResult=()=>compResultFor();
+function compResultFor(){const j=job();if(!j)return null;const cat=curCat(),f=compFit(cat.pts),pr=compPredict(f,j.area,j.q,cat.pts);
   if(!pr)return {cat,j,pr:null};
   /* il cliente compra online pagando l'IVA: confronto sempre con il prezzo online IVA inclusa (forfettario) */
-  const client="p",disc=+$("pxDisc").value||0,online=pr.net*(1+IVA);
+  const client="p",disc=10,online=pr.net*(1+IVA);
   const mine=j.c.ov>0?j.c.ov:j.c.calc,sugg=Math.max(0,online*(1-disc/100)),profit=p=>p-j.c.cost-p*j.c.taxR;
   return {cat,j,pr,client,disc,online,mine,sugg,diff:(mine-online)/online*100,suggProfit:profit(sugg),under:sugg<j.c.cost}};
 
@@ -997,29 +1000,35 @@ window.pxShowStatus=function(){const h=$("pxShowHint");if(!h)return;const r=comp
   if(!(r.online>pp)){h.innerHTML="⚠ Ora il cliente <b>non vede</b> lo sconto: il tuo prezzo non è più basso dell'online.";return}
   h.innerHTML="✓ Il cliente vede: <s>"+eur(r.online)+"</s> <b>−"+Math.floor((r.online-pp)/r.online*100)+"%</b> nel preventivo e nella proforma."};
 $("pxShow").addEventListener("change",()=>pxShowStatus());
+/* ===== Prezzo consigliato a semaforo: basso (rosso), medio (giallo), alto (verde) =====
+   Con un prezzo online affidabile: basso = calcolato dai costi, alto = 10% sotto l'online, medio = a metà.
+   Senza online (o se l'online è già più basso): attorno al calcolato, mai sotto i costi né sotto l'importo minimo. */
+window.pxLevels=function(c){if(!c||!(c.calc>0))return null;
+  const o=window.PXC;window.PXC=c;let r=null;try{r=compResultFor(c)}finally{window.PXC=o}
+  const on=r&&r.pr&&!r.pr.bad&&!r.pr.out?r.online:null,top=on?on*(1-r.disc/100):0,r2=x=>Math.round(x*100)/100;let L;
+  if(top>c.calc*1.05)L=[c.calc,(c.calc+top)/2,top];
+  else{const floor=Math.max(c.cost/(1-c.taxR),+D.s.minimum||0,c.calc*.9);L=floor>c.calc*.97?[c.calc,c.calc*1.1,c.calc*1.2]:[floor,c.calc,c.calc*1.15]}
+  return {online:on,n:on?r.pr.n:0,lo:r2(L[0]),md:r2(L[1]),hi:r2(L[2])}};
+/* prezzo scelto: se hai premuto un colore e poi cambi misure, copie o materiale, il prezzo segue il colore */
+window.pxOv=function(c){const ov=+$("priceOv").value||0,l=$("pxLvl").value;if(!(ov>0)||!l||window.PXHOLD)return ov;
+  if(window.PXREF==null){window.PXREF=c.calc;return ov}
+  if(Math.abs(window.PXREF-c.calc)<.005)return ov;
+  const L=pxLevels(c);if(!L)return ov;window.PXREF=c.calc;$("priceOv").value=L[l].toFixed(2);return L[l]};
+function pxPick(l){const L=pxLevels(window.PXC);if(!L)return;const same=Math.abs(L[l]-window.PXC.calc)<.011;
+  $("pxLvl").value=same?"":l;$("priceOv").value=same?"":L[l].toFixed(2);window.PXREF=window.PXC.calc;calc();
+  const b=$("pxOut").querySelector("[data-l="+l+"]");if(b)b.focus()}
 window.pxUpdate=function(){
   fillCats();
-  const out=$("pxOut"),r=compResult();$("pxUse").disabled=true;$("pxReset").style.display=+$("priceOv").value>0?"":"none";
-  const j=job();if(j&&!$("pxAddBox").open){$("caW").value=Math.round(j.w*10)/10;$("caH").value=Math.round(j.h*10)/10;$("caQ").value=j.q}
-  if(!r){out.innerHTML="";pxShowStatus();return}
-  if(!r.pr){out.innerHTML="<div class='mu'>Per <b>"+esc(r.cat.n)+"</b> non hai ancora salvato prezzi visti online: aggiungine uno qui sotto e la stima diventa automatica.</div>";pxShowStatus();return}
-  if(r.pr.bad){const near=r.cat.pts.map(p=>num(p.w,1)+"×"+num(p.h,1)+" cm, "+p.q+" copie").slice(0,4).join("; ");
-    out.innerHTML="<div class='chip warn'>⚠ Stima online non affidabile per questa misura</div><div style='margin-top:8px'>Nel listino <b>"+esc(r.cat.n)+"</b> hai solo prezzi di misure o quantità molto diverse ("+esc(near)+"): ingrandirli fino a "+num(r.j.w,1)+"×"+num(r.j.h,1)+" cm darebbe un prezzo inventato, quindi non te lo propongo.</div>"+
-      "<div class='mu' style='margin-top:6px'>Guarda su Pixartprinting il prezzo di <b>"+num(r.j.w,1)+"×"+num(r.j.h,1)+" cm, "+r.j.q+" copie</b> e salvalo con «＋ Aggiungi un prezzo visto online»: da lì la stima torna automatica. Il tuo prezzo calcolato è <b>"+eur(r.j.c.calc)+"</b>.</div>";
-    pxShowStatus();return}
-  $("pxUse").disabled=false;
-  const abs=Math.abs(r.diff),cheaper=r.mine<r.online;
-  const verdict=abs<3?"Sei allineato all'online":cheaper?"Sei più basso dell'online del "+num(abs,0)+"%":"Sei più caro dell'online del "+num(abs,0)+"%";
-  const row=(a,b,st)=>"<tr><td>"+a+"</td><td class='r'"+(st?" style='"+st+"'":"")+">"+b+"</td></tr>";
-  out.innerHTML="<div style='display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap'><div><div class='mu'>Online costerebbe al cliente"+(r.client==="p"?" (IVA inclusa)":" (senza IVA)")+"</div>"+
-   "<div style='font-size:30px;font-weight:800;line-height:1.1'>≈ "+eur(r.online)+"</div><div class='mu'>"+eurC(r.online/r.j.q)+" a copia · confronto con:"+esc(r.cat.n)+"</div></div>"+
-   "<span class='chip "+(abs<3||cheaper?"ok":"warn")+"'>"+esc(verdict)+"</span></div>"+
-   "<table style='width:100%;margin-top:10px'>"+row("Il tuo prezzo",eur(r.mine))+
-   row("<b>Prezzo suggerito</b> (online −"+num(r.disc,0)+"%)","<b>"+eur(r.sugg)+"</b>")+
-   row("Utile netto con il prezzo suggerito",eur(r.suggProfit),r.suggProfit<0?"color:#c0392b;font-weight:700":"")+"</table>"+
-   (r.under?"<div class='chip warn' style='margin-top:8px'>⚠ Il prezzo suggerito è sotto i tuoi costi ("+eur(r.j.c.cost)+")</div>":"")+
-   "<div class='mu' style='margin-top:8px'>Stima <b>"+r.pr.quality+"</b>: basata su "+r.pr.n+(r.pr.n===1?" prezzo":" prezzi")+" online"+(r.pr.n<3?". Aggiungi qualche prezzo di misure e copie diverse per renderla precisa":"")+"."+(r.pr.out?" ⚠ Misure o copie lontane dai prezzi inseriti: aggiungine uno simile.":"")+"</div>"+
-   "";
+  const out=$("pxOut"),j=job(),c=window.PXC,L=c?pxLevels(c):null;
+  if(j&&!$("pxAddBox").open){$("caW").value=Math.round(j.w*10)/10;$("caH").value=Math.round(j.h*10)/10;$("caQ").value=j.q}
+  if(!L){out.innerHTML="<div class='mu'>Completa il preventivo per vedere i tre prezzi.</div>";pxShowStatus();return}
+  const now=c.ov>0?c.ov:c.calc,keys=["lo","md","hi"];let act=keys.find(k=>Math.abs(L[k]-now)<.011);
+  const vs=p=>{if(!L.online)return"";const d=(p-L.online)/L.online*100;return Math.abs(d)<1?"come l'online":num(Math.abs(d),0)+"% "+(d<0?"sotto":"sopra")+" l'online"};
+  out.innerHTML="<div class='sem'>"+keys.map((k,i)=>"<button type='button' class='"+k+(act===k?" on":"")+"' data-l='"+k+"' aria-pressed='"+(act===k)+"'><small>"+["Basso","Medio","Alto"][i]+(act===k?"<i>✓<em> in uso</em></i>":"")+"</small><b>"+eur(L[k])+"</b><span>Guadagni "+eur(L[k]-c.cost-L[k]*c.taxR)+"</span>"+(L.online?"<span>"+vs(L[k])+"</span>":"")+"</button>").join("")+"</div>"+
+    (act?"":"<div class='pxline'><span>Ora usi un prezzo diverso: <b>"+eur(now)+"</b></span><button class='btn' id='pxReset' type='button'>Torna ai consigliati</button></div>")+
+    "<div class='pxline mu'>"+(L.online?"Online il cliente pagherebbe "+(L.n<3?"circa ":"")+eur(L.online):"Nessun prezzo online per questo lavoro: i tre prezzi partono dai tuoi costi.")+"</div>";
+  out.querySelectorAll("button[data-l]").forEach(b=>b.onclick=()=>pxPick(b.dataset.l));
+  if($("pxReset"))$("pxReset").onclick=()=>{$("pxLvl").value="";$("priceOv").value="";calc()};
   pxShowStatus();
 };
 
@@ -1033,7 +1042,7 @@ $("caSave").onclick=()=>{const w=+$("caW").value,h=+$("caH").value,q=Math.floor(
 
 /* --- gestione listini in Impostazioni --- */
 window.buildCompSettings=function(){const c=document.createElement("div");c.className="card";c.style.gridColumn="1/-1";
-  let h="<h2>Listino concorrenza online</h2><div class='mu' style='margin-bottom:10px'>Prezzi visti online (senza IVA) da cui l'app impara il prezzo di concorrenza. Più prezzi di misure e copie diverse = stima più precisa. Se due siti hanno la stessa misura e le stesse copie conta il più basso. Si aggiungono dal riquadro «Prezzo concorrenza online» nel preventivo.</div>";
+  let h="<h2>Listino concorrenza online</h2><div class='mu' style='margin-bottom:10px'>Prezzi visti online (senza IVA) da cui l'app impara il prezzo di concorrenza. Più prezzi di misure e copie diverse = stima più precisa. Se due siti hanno la stessa misura e le stesse copie conta il più basso. Si aggiungono dal preventivo: Prezzo consigliato → Altre opzioni.</div>";
   comp().cats.forEach((cat,ci)=>{h+="<h3 style='margin:14px 0 6px'>"+esc(cat.n)+" <span class='mu'>("+cat.pts.length+" prezzi)</span></h3>";
     if(!cat.pts.length)h+="<div class='mu'>Nessun prezzo.</div>";
     else h+="<div class='sc'><table><tr><th>Misure</th><th>Copie</th><th>Prezzo senza IVA</th><th>A copia</th><th>Nota</th><th>Data</th><th></th></tr>"+cat.pts.map((p,pi)=>"<tr><td>"+num(p.w,1)+" × "+num(p.h,1)+" cm</td><td>"+qn(p.q)+"</td><td>"+eur(p.net)+"</td><td>"+eurC(p.net/p.q)+"</td><td class='mu'>"+esc(p.src||"")+"</td><td class='mu'>"+esc(p.d||"")+"</td><td><button class='btn' data-ci='"+ci+"' data-pi='"+pi+"'>Elimina</button></td></tr>").join("")+"</table></div>"});
@@ -1042,10 +1051,8 @@ window.buildCompSettings=function(){const c=document.createElement("div");c.clas
   c.querySelectorAll("button[data-pi]").forEach(b=>b.onclick=()=>{comp().cats[+b.dataset.ci].pts.splice(+b.dataset.pi,1);save();buildSettings();pxUpdate()});
   $("compAdd").onclick=()=>{const n=($("compNew").value||"").trim();if(!n)return;comp().cats.push({id:"c"+Date.now(),n,pts:[]});save();buildSettings();pxUpdate()}};
 
-["pxCli","pxDisc","compCat"].forEach(i=>{$(i).addEventListener("input",pxUpdate);$(i).addEventListener("change",pxUpdate)});
-$("priceOv").addEventListener("input",calc);
-$("pxUse").onclick=()=>{const r=compResult();if(!r||!r.pr)return;$("priceOv").value=r.sugg.toFixed(2);calc();setHint("Prezzo allineato all'online: "+eur(r.sugg))};
-$("pxReset").onclick=()=>{$("priceOv").value="";calc();setHint("Torno al prezzo calcolato.")};
+$("compCat").addEventListener("change",()=>{window.PXREF=-1;calc()});
+$("priceOv").addEventListener("input",()=>{$("pxLvl").value="";calc()});
 $("pxOpen").onclick=()=>{const u="https://www.pixartprinting.it/";const a=window.pywebview&&window.pywebview.api&&window.pywebview.api.open_url;if(a)window.pywebview.api.open_url(u);else window.open(u,"_blank","noopener")};
 comp();pxUpdate();
 /* prezzo online stimato per una misura/quantità qualsiasi (per la tabella quantità) */
@@ -1077,11 +1084,11 @@ window.computeTiers=function(){
   const rows=[];
   try{$("priceOv").value="";window.TIERN0=N;
     const man=tierManual(N),u=man.length?null:tierUnit();window.TIERUNIT=u;
-    for(const q of (man.length?[N].concat(man):window.extQuantities&&$("ext")&&$("ext").checked?extQuantities(N):tierQuantities(N,u?u.n:0))){$("N").value=q;calc();if(LAST)rows.push({q,price:LAST.price-ship})}
+    for(const q of (man.length?[N].concat(man):window.extQuantities&&$("ext")&&$("ext").checked?extQuantities(N):tierQuantities(N,u?u.n:0))){$("N").value=q;calc();if(LAST)rows.push({q,price:LAST.price-ship,lv:+ov0>0&&$("pxLvl").value?pxLevels(window.PXC):null})}
   }finally{window.TIERN0=null;$("N").value=N0;$("priceOv").value=ov0;calc();busy=false}
   if(!rows.length)return null;
-  /* con un prezzo impostato a mano, tutte le quantità seguono la stessa proporzione */
-  const ov=+ov0||0;if(ov>0&&rows[0].price>0){const k=ov/rows[0].price;rows.forEach(r=>r.price*=k)}
+  /* prezzo scelto con un colore → stesso colore per ogni quantità; prezzo scritto a mano → stessa proporzione */
+  const ov=+ov0||0,lv=$("pxLvl").value;if(ov>0&&rows[0].price>0){const k=ov/rows[0].price;rows.forEach((r,i)=>r.price=i&&lv&&r.lv?r.lv[lv]:r.price*k)}
   const c=window.PXC,area=c?c.W*c.H/1e4:0;
   rows.forEach(r=>{r.per=r.price/r.q;r.sav=rows[0].per?1-r.per/rows[0].per:0;r.online=window.compOnline&&area?compOnline(area,r.q):null});
   const ri=tierRecommend(rows);rows.forEach((r,i)=>r.rec=i===ri);

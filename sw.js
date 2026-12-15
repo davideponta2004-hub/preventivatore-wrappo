@@ -1,4 +1,4 @@
-const APP_VERSION="4.2.1";
+const APP_VERSION="4.3.0";
 const CACHE="wrappo-"+APP_VERSION;
 const FILES=["./","index.html","style.css","app.js","veh.js","logo.js","pdf.js","ship.js","lst.js","order.js","comuni.js","addr.js","sync.js","proforma.html","lib/pdf.min.js","lib/pdf.worker.min.js","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});

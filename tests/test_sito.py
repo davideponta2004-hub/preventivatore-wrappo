@@ -70,7 +70,7 @@ with sync_playwright() as p:
     pg.goto(URL); pg.wait_for_timeout(800)
     num = lambda s: float(s.replace(" ", " ").replace(".", "").replace(",", ".").replace("€", "").strip())
     pg.click("#t3"); pg.wait_for_timeout(150)
-    check("sito: versione 4.2.1", "4.2.1" in pg.inner_text("#verTxt"))
+    check("sito: versione 4.3.0", "4.3.0" in pg.inner_text("#verTxt"))
     check("sito: è riconosciuto come sito (non PC)", pg.evaluate("IS_PC") is False)
     check("sito: impostazione collegamento con WRAPPO per PC", "Collegamento con WRAPPO per PC" in pg.inner_text("#set"))
     tabs = pg.inner_text(".seg")
@@ -149,7 +149,10 @@ with sync_playwright() as p:
     fp = b.new_page(); fp.on("pageerror", lambda e: errs.append("file:// " + str(e)))
     fp.goto((ROOT / "index.html").as_uri()); fp.wait_for_timeout(1000)
     fp.fill("#cli", "Gialli"); fp.fill("#W", "10"); fp.fill("#H", "10"); fp.fill("#N", "10"); fp.wait_for_timeout(300); fp.click("#saveQ"); fp.wait_for_timeout(300)
-    fp.evaluate("makeProforma(Q.items[0])"); fp.wait_for_timeout(1000)
+    fp.evaluate("makeProforma(Q.items[0])")
+    try: fp.wait_for_function("Q.items[0].pf&&Q.items[0].pf.num", timeout=15000)  # PC carico: la proforma può metterci più di un secondo
+    except Exception: pass
+    fp.wait_for_timeout(500)
     check("da file://: Crea proforma funziona", "Gialli" in fp.frame_locator("#pfFrame").locator("#vClient").inner_text())
     check("da file://: numero della proforma salvato nel preventivo", (fp.evaluate("Q.items[0].pf&&Q.items[0].pf.num") or "").startswith("PROW-"))
 
