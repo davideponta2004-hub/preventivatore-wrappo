@@ -1001,13 +1001,13 @@ window.pxShowStatus=function(){const h=$("pxShowHint");if(!h)return;const r=comp
   h.innerHTML="✓ Il cliente vede: <s>"+eur(r.online)+"</s> <b>−"+Math.floor((r.online-pp)/r.online*100)+"%</b> nel preventivo e nella proforma."};
 $("pxShow").addEventListener("change",()=>pxShowStatus());
 /* ===== Prezzo consigliato a semaforo: basso (rosso), medio (giallo), alto (verde) =====
-   Con un prezzo online affidabile: basso = calcolato dai costi, alto = 10% sotto l'online, medio = a metà.
-   Senza online (o se l'online è già più basso): attorno al calcolato, mai sotto i costi né sotto l'importo minimo. */
+   Con un prezzo online affidabile: basso = calcolato dai costi, medio = 10% sotto l'online, alto = 15% SOPRA l'online.
+   Senza online (o se l'online è già più basso): attorno al calcolato, mai sotto i costi né sotto l'importo minimo. L'alto è sempre sopra l'online. */
 window.pxLevels=function(c){if(!c||!(c.calc>0))return null;
   const o=window.PXC;window.PXC=c;let r=null;try{r=compResultFor(c)}finally{window.PXC=o}
   const on=r&&r.pr&&!r.pr.bad&&!r.pr.out?r.online:null,top=on?on*(1-r.disc/100):0,r2=x=>Math.round(x*100)/100;let L;
-  if(top>c.calc*1.05)L=[c.calc,(c.calc+top)/2,top];
-  else{const floor=Math.max(c.cost/(1-c.taxR),+D.s.minimum||0,c.calc*.9);L=floor>c.calc*.97?[c.calc,c.calc*1.1,c.calc*1.2]:[floor,c.calc,c.calc*1.15]}
+  if(top>c.calc*1.05)L=[c.calc,top,on*1.15];
+  else{const floor=Math.max(c.cost/(1-c.taxR),+D.s.minimum||0,c.calc*.9);L=floor>c.calc*.97?[c.calc,c.calc*1.1,c.calc*1.2]:[floor,c.calc,c.calc*1.15];if(on)L[2]=Math.max(L[2],on*1.15)}
   return {online:on,n:on?r.pr.n:0,lo:r2(L[0]),md:r2(L[1]),hi:r2(L[2])}};
 /* prezzo scelto: se hai premuto un colore e poi cambi misure, copie o materiale, il prezzo segue il colore */
 window.pxOv=function(c){const ov=+$("priceOv").value||0,l=$("pxLvl").value;if(!(ov>0)||!l||window.PXHOLD)return ov;
