@@ -202,7 +202,7 @@ with sync_playwright() as p:
     # impostazioni tariffe e aggiornamenti
     pg.click("#t3"); pg.wait_for_timeout(100)
     check("tariffe spedizioni in impostazioni", pg.locator("#shT tr").count() == 8, pg.locator("#shT tr").count())
-    check("versione mostrata", "4.2.0" in pg.inner_text("#verTxt"))
+    check("versione mostrata", "4.2.1" in pg.inner_text("#verTxt"))
     check("sincronizzazione: sezione presente e non collegata", "Sincronizzazione PC e link" in pg.inner_text("#set") and pg.evaluate("!syncState().rt") and pg.locator("#syLogin").count() == 1)
     pg.click("#verBtn"); pg.wait_for_timeout(100)
     check("controllo aggiornamenti versione PC", "sostituisci" in pg.inner_text("#verHint"))
@@ -213,6 +213,15 @@ with sync_playwright() as p:
     check("migrazione dati vecchi", pg.evaluate("D.ship.carriers.length") == 7)
     pg.evaluate("document.body.classList.remove('showest')")
     # prezzo concorrenza online (modello automatico)
+    # prezzi online del 15/12/2026 negli adesivi
+    n15 = pg.evaluate("D.comp.cats.find(c=>c.id==='adesivi').pts.length")
+    pg.reload(); pg.wait_for_timeout(300)
+    check("concorrenza: prezzi del 15/12 aggiunti una volta sola", n15 == 44 and pg.evaluate("D.comp.cats.find(c=>c.id==='adesivi').pts.length") == 44, n15)
+    q15 = pg.evaluate("(()=>{const P=D.comp.cats.find(c=>c.id==='adesivi').pts,f=compFit(P),g=(a,q)=>compPredict(f,a,q,P).net;return [g(.01,100)*1.22,g(.01,250),g(.0016,200)*1.22,g(.0016,5000)*1.22,compPredict(f,.7,1,P).bad,g(.0025,50000)*1.22,compPredict(f,.0025,100000,P).out]})()")
+    check("concorrenza: a parità di misura e copie vale il più basso", abs(q15[0]-63.95)<.02 and abs(q15[1]-72.61)<.02 and abs(q15[2]-35.59)<.02 and abs(q15[3]-373.19)<.02 and q15[4] is True, q15)
+    check("concorrenza: oltre la quantità massima la stima continua a salire", 2332 < q15[5] < 6500 and q15[6] is True, q15)
+    solo1 = "(()=>{const c=D.comp.cats.find(c=>c.id==='adesivi');c.pts=c.pts.slice(0,1);save();calc()})()"
+    pg.evaluate(solo1); pg.wait_for_timeout(100)
     f1 = pg.evaluate("compFit([{w:4,h:4,q:200,net:95.92}])")
     p_same = pg.evaluate("compPredict(compFit([{w:4,h:4,q:200,net:95.92}]),0.0016,200).net")
     check("concorrenza: con 1 prezzo riproduce quel prezzo", abs(p_same - 95.92) < 0.5, (f1, p_same))
@@ -234,7 +243,7 @@ with sync_playwright() as p:
     check("concorrenza: 8,5×5,5 sceglie da solo i biglietti", "Biglietti da visita" in pg.inner_text("#pxOut") and "buona" in pg.inner_text("#pxOut"), pg.inner_text("#pxOut")[:200])
     pg.evaluate("D.comp.cats=D.comp.cats.filter(c=>c.id!=='biglietti');save()"); pg.reload(); pg.wait_for_timeout(300)
     check("concorrenza: listino eliminato non ritorna", not pg.evaluate("D.comp.cats.some(c=>c.id==='biglietti')"))
-    pg.evaluate("D.comp.seeded=[];save()"); pg.reload(); pg.wait_for_timeout(300)
+    pg.evaluate("D.comp.seeded=[];save()"); pg.reload(); pg.wait_for_timeout(300); pg.evaluate(solo1); pg.wait_for_timeout(100)
     pg.click("#t1"); pg.fill("#shipC", ""); pg.uncheck("#lock"); pg.fill("#W", "4"); pg.fill("#H", "4"); pg.fill("#N", "200"); pg.wait_for_timeout(150)
     out = nb(pg.inner_text("#pxOut"))
     check("concorrenza: stima automatica nel preventivo (screenshot 117,02 €)", "117,02" in out and "Adesivi" in out and "grezza" in out, out[:300])

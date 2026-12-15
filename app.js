@@ -454,7 +454,7 @@ const dd={num:CURQ?CURQ.num:"",date:today,client:$("cli").value,model:$("mod").v
  if(!ex&&$("eco").checked&&isPaper(m))pr.eco=true;
  else if(!ex&&!full){const ea=ecoAltPrice();if(ea)pr.ecoAlt=ea}
  if(!ex&&!full&&lm){const oa=ocAltPrice();if(oa)pr.ocAlt=oa}
- if(!full&&!ex&&$("pxShow").checked&&window.compResult){const r=compResult();/* solo con stima affidabile (almeno "discreta") */if(r&&r.pr&&!r.pr.bad&&r.pr.quality!=="grezza"&&r.online>pp){const pct=Math.floor((r.online-pp)/r.online*100);if(pct>=1){pr.list=r.online;pr.pct=pct}}}
+ if(!full&&!ex&&$("pxShow").checked&&window.compResult){const r=compResult();/* solo con stima affidabile (almeno "discreta") */if(r&&r.pr&&!r.pr.bad&&!r.pr.out&&r.pr.quality!=="grezza"&&r.online>pp){const pct=Math.floor((r.online-pp)/r.online*100);if(pct>=1){pr.list=r.online;pr.pct=pct}}}
  dd.products=[pr];
  if(ship>0){let i=null;try{i=JSON.parse($("shipInfo").value||"null")}catch(e){}
    const c=i?i.c:"Spedizione",b=window.carrierBrand?carrierBrand(c):{bg:"#0f120d",fg:"#b4ff2e",t:"🚚",n:c};
@@ -918,15 +918,27 @@ const COMPDEF={cats:[
 /* listini aggiunti dopo: vengono inseriti una sola volta anche nei dati già salvati (se l'utente li elimina non tornano) */
 const BV=(q,p)=>({w:8.5,h:5.5,q,net:+(p/1.22).toFixed(2),src:"Pixartprinting, IVA inclusa "+p.toLocaleString("it-IT",{minimumFractionDigits:2})+" €, consegna più lenta (11/12)",d:"2026-12-01"});
 const COMPSEED=[{id:"biglietti",n:"Biglietti da visita",pts:[BV(100,23.27),BV(250,24.02),BV(500,25.27),BV(1000,27.74),BV(2500,35.21),BV(5000,47.93),BV(7500,68.69)]}];
+/* prezzi letti sui siti il 15/12/2026 (vinile bianco, senza laminazione): aggiunti una sola volta al listino «adesivi».
+   v = Vistaprint (IVA inclusa, già ritagliati), s = StampaeStampe (senza IVA, mezzotaglio): [quantità, prezzo] */
+const ADES15=[
+  {w:10,h:10,v:[[10,14.75],[20,20.93],[50,39.47],[100,63.95],[250,122.99],[500,172.19],[1000,275.51],[3000,728.29],[5000,1082.63],[20000,4313.27]],s:[[50,54.9],[100,59.33],[250,72.61],[500,94.76]]},
+  {w:5,h:5,v:[[10,8.27],[20,11.99],[50,23.15],[100,35.99],[250,69.47],[500,97.19],[1000,155.51],[3000,410.92],[5000,610.79],[20000,2332.07]],s:[[100,52.68],[250,56],[500,61.54]]},
+  {w:4,h:4,v:[[50,13.83],[100,21.99],[200,35.59],[500,59.27],[1000,95.03],[3000,251.09],[5000,373.19],[20000,1424.31]],s:[[200,53.3]]},
+  {w:10,h:5,v:[[50,29.15],[100,50.39],[250,96.83],[500,135.71],[1000,217.07],[3000,573.88]],s:[[250,61.54]]}];
+const ades15=()=>ADES15.flatMap(a=>{const P=(q,net,src)=>({w:a.w,h:a.h,q,net:+net.toFixed(2),src,d:"2026-12-15"}),e=n=>n.toLocaleString("it-IT",{minimumFractionDigits:2});
+  return a.v.map(([q,p])=>P(q,p/1.22,"Vistaprint, IVA inclusa "+e(p)+" €, spedizione esclusa")).concat(a.s.map(([q,p])=>P(q,p,"StampaeStampe, IVA esclusa, in promozione, spedizione esclusa")))});
 function comp(){let ch=false;
   if(!D.comp||!Array.isArray(D.comp.cats)){D.comp=JSON.parse(JSON.stringify(COMPDEF));ch=true}
   D.comp.seeded=D.comp.seeded||[];
   COMPSEED.forEach(s=>{if(!D.comp.seeded.includes(s.id)){if(!D.comp.cats.some(c=>c.id===s.id))D.comp.cats.push(JSON.parse(JSON.stringify(s)));D.comp.seeded.push(s.id);ch=true}});
+  if(!D.comp.seeded.includes("adesivi-2026-12-15")){const c=D.comp.cats.find(x=>x.id==="adesivi");if(c)c.pts=(c.pts||[]).concat(ades15());D.comp.seeded.push("adesivi-2026-12-15");ch=true}
   if(ch)save();return D.comp}
 
 /* --- matematica pura (testata) --- */
+/* stessa misura e stessa quantità su più siti: conta il più basso */
+const lowest=pts=>{const m=new Map();(pts||[]).forEach(p=>{if(!(p.w>0&&p.h>0&&p.q>0&&p.net>0))return;const k=Math.min(p.w,p.h)+"x"+Math.max(p.w,p.h)+"x"+p.q,o=m.get(k);if(!o||p.net<o.net)m.set(k,p)});return [...m.values()]};
 window.compFit=function(pts,prior){prior=prior||PRIOR;
-  const P=(pts||[]).filter(p=>p.w>0&&p.h>0&&p.q>0&&p.net>0);if(!P.length)return null;
+  const P=lowest(pts);if(!P.length)return null;
   let S=[[0,0,0],[0,0,0],[0,0,0]],T=[0,0,0];
   P.forEach(p=>{const x=[1,Math.log(p.w*p.h/1e4),Math.log(p.q)],y=Math.log(p.net);for(let i=0;i<3;i++){T[i]+=x[i]*y;for(let j=0;j<3;j++)S[i][j]+=x[i]*x[j]}});
   S[1][1]+=LAMBDA;S[2][2]+=LAMBDA;T[1]+=LAMBDA*prior.a;T[2]+=LAMBDA*prior.b;
@@ -940,11 +952,11 @@ window.compFit=function(pts,prior){prior=prior||PRIOR;
   return {c,a:a2,b:b2,n:P.length,aMin:Math.min(...ar),aMax:Math.max(...ar),qMin:Math.min(...qr),qMax:Math.max(...qr)}};
 window.compPredict=function(f,area,q,pts){if(!f||!(area>0)||!(q>0))return null;
   /* 1) prezzi della stessa misura (±15% di area): interpolazione log-log tra le quantità vicine */
-  const same=(pts||[]).filter(p=>p.w>0&&p.h>0&&p.q>0&&p.net>0&&Math.abs(Math.log(p.w*p.h/1e4/area))<0.15)
+  const same=lowest(pts).filter(p=>Math.abs(Math.log(p.w*p.h/1e4/area))<0.15)
     .map(p=>({q:p.q,net:p.net*Math.pow(area/(p.w*p.h/1e4),f.a)})).sort((x,y)=>x.q-y.q);
   const uq=[...new Set(same.map(p=>p.q))];
   if(uq.length>=2){const L=uq.map(qq=>{const g=same.filter(p=>p.q===qq);return {lq:Math.log(qq),ln:Math.log(g.reduce((s,p)=>s+p.net,0)/g.length)}});
-    const lq=Math.log(q);let i=L.findIndex(p=>p.lq>=lq);if(i<=0)i=1;if(i===-1||i>=L.length)i=L.length-1;
+    const lq=Math.log(q);let i=L.findIndex(p=>p.lq>=lq);if(i===-1)i=L.length-1;else if(i===0)i=1;
     const a=L[i-1],b=L[i];let s=(b.ln-a.ln)/(b.lq-a.lq);if(lq<L[0].lq||lq>L[L.length-1].lq)s=Math.min(1.1,Math.max(0.05,s));
     const net=Math.exp(a.ln+s*(lq-a.lq)),out=q<Math.exp(L[0].lq)/3||q>Math.exp(L[L.length-1].lq)*3;
     return {net,out,quality:uq.length>=3?"buona":"discreta",n:f.n,interp:true}}
@@ -979,6 +991,7 @@ window.pxShowStatus=function(){const h=$("pxShowHint");if(!h)return;const r=comp
   if(!$("pxShow").checked){h.innerHTML="Spento: nel preventivo e nella proforma lo sconto non compare.";return}
   if(!r||!r.pr){h.innerHTML="⚠ Ora il cliente <b>non vede</b> lo sconto: per questo prodotto non hai prezzi online salvati.";return}
   if(r.pr.bad){h.innerHTML="⚠ Ora il cliente <b>non vede</b> lo sconto: per questa misura non ci sono prezzi online abbastanza vicini. Aggiungine uno con «＋ Aggiungi un prezzo visto online».";return}
+  if(r.pr.out){h.innerHTML="⚠ Ora il cliente <b>non vede</b> lo sconto: questa quantità (o misura) è troppo lontana dai prezzi online salvati. Aggiungine uno con «＋ Aggiungi un prezzo visto online».";return}
   if(r.pr.quality==="grezza"){h.innerHTML="⚠ Ora il cliente <b>non vede</b> lo sconto: la stima online è ancora grezza ("+r.pr.n+(r.pr.n===1?" prezzo":" prezzi")+" salvati, ne servono almeno 3). Aggiungili qui sotto con «＋ Aggiungi un prezzo visto online».";return}
   const pp=r.j.c.ov>0?r.j.c.ov:r.j.c.calc;
   if(!(r.online>pp)){h.innerHTML="⚠ Ora il cliente <b>non vede</b> lo sconto: il tuo prezzo non è più basso dell'online.";return}
@@ -1020,7 +1033,7 @@ $("caSave").onclick=()=>{const w=+$("caW").value,h=+$("caH").value,q=Math.floor(
 
 /* --- gestione listini in Impostazioni --- */
 window.buildCompSettings=function(){const c=document.createElement("div");c.className="card";c.style.gridColumn="1/-1";
-  let h="<h2>Listino concorrenza online</h2><div class='mu' style='margin-bottom:10px'>Prezzi visti online (senza IVA) da cui l'app impara il prezzo di concorrenza. Più prezzi di misure e copie diverse = stima più precisa. Si aggiungono dal riquadro «Prezzo concorrenza online» nel preventivo.</div>";
+  let h="<h2>Listino concorrenza online</h2><div class='mu' style='margin-bottom:10px'>Prezzi visti online (senza IVA) da cui l'app impara il prezzo di concorrenza. Più prezzi di misure e copie diverse = stima più precisa. Se due siti hanno la stessa misura e le stesse copie conta il più basso. Si aggiungono dal riquadro «Prezzo concorrenza online» nel preventivo.</div>";
   comp().cats.forEach((cat,ci)=>{h+="<h3 style='margin:14px 0 6px'>"+esc(cat.n)+" <span class='mu'>("+cat.pts.length+" prezzi)</span></h3>";
     if(!cat.pts.length)h+="<div class='mu'>Nessun prezzo.</div>";
     else h+="<div class='sc'><table><tr><th>Misure</th><th>Copie</th><th>Prezzo senza IVA</th><th>A copia</th><th>Nota</th><th>Data</th><th></th></tr>"+cat.pts.map((p,pi)=>"<tr><td>"+num(p.w,1)+" × "+num(p.h,1)+" cm</td><td>"+qn(p.q)+"</td><td>"+eur(p.net)+"</td><td>"+eurC(p.net/p.q)+"</td><td class='mu'>"+esc(p.src||"")+"</td><td class='mu'>"+esc(p.d||"")+"</td><td><button class='btn' data-ci='"+ci+"' data-pi='"+pi+"'>Elimina</button></td></tr>").join("")+"</table></div>"});
