@@ -601,7 +601,7 @@ function update(){
   $("ibanCheck").style.color = ibanValid(ib) ? "green" : "#b00";
   if(t.sub > 77.47 && !inv.bollo) $("bollo").parentElement.style.color = "#b00"; else $("bollo").parentElement.style.color = "";
   drawQR(t);
-  document.title = `${inv.num} - ${inv.cName || "Proforma"}`;
+  document.title = pdfTitle();
 }
 
 function copyIban(){
@@ -635,11 +635,33 @@ window.fitForPrint = function(){
 window.unfitPrint = function(){ const pg = $("page"); pg.style.zoom = ""; pg.style.minHeight = ""; pg.classList.remove("multi"); $("pageNo").textContent = "Pagina 1 di 1"; };
 window.addEventListener("beforeprint", fitForPrint);
 window.addEventListener("afterprint", unfitPrint);
+/* Nome proposto per il PDF: cliente - lavoro - numero (senza caratteri vietati nei nomi dei file) */
+window.pdfTitle = function(){
+  const jobs = inv.items.filter(it => it.d && (!it.meta || it.meta.kind !== "ship") && !/^Spedizione\b/.test(it.d));
+  const name = it => (it.meta && it.meta.title && !/^Stampa su /.test(it.meta.title) ? it.meta.title : it.d).replace(/\s*\(rif\. preventivo[^)]*\)/, "").replace(/\s+–\s+\d+ copie$/, "");
+  const job = jobs.length === 1 ? name(jobs[0]) : jobs.length > 1 ? jobs.length + " lavori" : "";
+  const clean = (s, n) => String(s || "").replace(/[\\/:*?"<>|\x00-\x1f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, n).trim();
+  return [clean(inv.cName, 60), clean(job, 60), clean(inv.num, 30)].filter(Boolean).join(" - ") || "Proforma";
+};
+/* la proforma sta in un riquadro del programma: durante la stampa anche la finestra principale prende quel titolo */
+let topTitle = null;
+function printTitle(on){
+  try{
+    if(window.parent === window) return;
+    const d = window.parent.document;
+    if(on){ if(topTitle === null) topTitle = d.title; d.title = pdfTitle(); }
+    else if(topTitle !== null){ d.title = topTitle; topTitle = null; }
+  }catch(e){ /* aperto da file://: basta il titolo della proforma */ }
+}
+window.addEventListener("beforeprint", () => printTitle(true));
+window.addEventListener("afterprint", () => printTitle(false));
 function printInvoice(){
   // conferma il numero usato e incrementa il contatore se è quello automatico
   const m = inv.num.match(/-(\d+)$/);
   if(m && +m[1] > counter){ counter = +m[1]; store.set("counter", counter); }
   fitForPrint();
+  document.title = pdfTitle();
+  printTitle(true);
   window.print();
 }
 

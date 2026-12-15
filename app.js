@@ -394,6 +394,21 @@ window.addEventListener("resize",draw);
 const mq=window.matchMedia("(prefers-color-scheme: dark)");if(mq.addEventListener)mq.addEventListener("change",draw);
 
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+/* Documenti per il cliente: in un lavoro finito non servono i dettagli di produzione (richiesta utente 2026-12-15).
+   Wrap: via copie, misure dei teli, prezzo a copia e tipo di taglio. Applicato da noi o pezzo singolo: via il tipo di taglio.
+   st = stato del preventivo (vFull, matN, app, N, ext); modifica lines e prod; si può ripetere senza effetti. */
+function tidyClient(st,lines,prod){
+  if(!st||st.ext)return false;
+  const before=JSON.stringify([lines,prod]),full=!!st.vFull,wrap=full||/wrap/i.test(st.matN||""),one=(Math.floor(+st.N)||1)===1,noCut=wrap||!!st.app||one;
+  const isCut=t=>/^(Mezzotaglio|Taglio passante)/.test(t),isApp=t=>/^Applicazione del materiale/.test(t),isFull=t=>/^Wrap integrale: /.test(t);
+  const strip=t=>/rimozione della vecchia pellicola/.test(t)?"con rimozione della vecchia pellicola":"",mat="Stampa digitale su "+(st.matN||"pellicola");
+  if(lines){const o=lines.filter(l=>l[2]==="h"||!(noCut&&isCut(l[0]))).map(l=>isApp(l[0])?["Applicazione inclusa",strip(l[1]||"")]:isFull(l[0])?[l[0],mat]:
+      /^Stampa digitale su /.test(l[0])?[l[0],wrap?"":one?String(l[1]||"").replace(/^1 copia da /,""):l[1]]:l);
+    lines.splice(0,lines.length,...o)}
+  if(prod){prod.feats=(prod.feats||[]).filter(f=>!(noCut&&isCut(f))).map(f=>isApp(f)?["Applicazione inclusa",strip(f)].filter(Boolean).join(", "):isFull(f)?mat:f);
+    if(wrap){prod.one=true;prod.per=null;prod.sub=full?"Wrap integrale":"";[prod.ocAlt,prod.ecoAlt].forEach(a=>{if(a)a.per=null})}
+    else if(one)prod.sub=String(prod.sub||"").replace(/^1 copia · /,"")}
+  return JSON.stringify([lines,prod])!==before}
 function buildDoc(){
 const el=$("dSheet");
 if(!LAST){el.innerHTML="<p>Completa misure e materiale per generare il preventivo.</p>";return}
@@ -436,6 +451,7 @@ const dd={num:CURQ?CURQ.num:"",date:today,client:$("cli").value,model:$("mod").v
      if(shipManual()){const r=shipReady();dd.ship.shipOn=r.toISOString();const eta=dd.ship.days!=null?addWorkDays(r,dd.ship.days):null;dd.ship.eta=eta?eta.toISOString():""}
      else{const eta=dd.ship.days!=null?addWorkDays(new Date(),P.days+dd.ship.days):(dd.ship.eta?addWorkDays(dd.ship.eta,P.days):null);dd.ship.eta=eta?eta.toISOString():""}}}
  else if(window.PROD&&!full&&!$("app").checked){pr.feats.push("Pronto il "+shipReady().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}))}}
+{const st={vFull:$("vFull").checked,matN:m?m.n:"",app:$("app").checked,N,ext:$("ext").checked};tidyClient(st,L,dd.products[0]);if(dd.products[0].one)dd.perCopy=""}
 DOCMODE=null;window.DOCDATA=dd;renderDocHtml(dd)}
 let DOCMODE=null,DOCPF=false;
 function docText(d){return ["PREVENTIVO WRAPPO · "+d.date+(d.num?" · n. "+d.num:""),"Cliente: "+(d.client||"-"),"Veicolo/oggetto: "+(d.model||"-"),""].concat(d.lines.map(x=>x[2]==="h"?"\n"+x[0]+(x[3]?" — "+x[3]:""):"- "+x[0]+(x[1]?" ("+x[1]+")":""))).concat(["","Prezzo: "+d.price+(d.bollo?" + marca da bollo "+d.bollo+" = totale "+d.total:""),"Importi senza IVA (regime forfettario). Valido 30 giorni."]).concat(d.tiers&&d.tiers.length>1?["","Quantità consigliate:"].concat(d.tiers.map(t=>"- "+t.q+" copie: "+eur(t.price)+" ("+eur(t.per)+" a copia)"+(t.rec?" ★ consigliato":""))):[]).join("\n")}
@@ -515,7 +531,7 @@ window.shipDateCheck=function(it){
 function makeProforma(it){if(window.shipDateCheck&&!shipDateCheck(it))return;
 const ref=n=>n?" (rif. preventivo n. "+n+")":"";
 /* voci con i dettagli per i riquadri della proforma (meta): prodotto e spedizione separati */
-const pm=p=>({kind:"prod",eco:!!p.eco,oc:!!p.oc,ecoAlt:p.ecoAlt||null,ocAlt:p.ocAlt||null,title:p.title,sub:p.sub||"",feats:(p.feats||[]).slice(0,3),thumb:p.thumb&&p.thumb.url?p.thumb.url:"",per:p.per||null,qty:p.qty||null,list:p.list||null,pct:p.pct||null});
+const pm=p=>({kind:"prod",eco:!!p.eco,oc:!!p.oc,ecoAlt:p.ecoAlt||null,ocAlt:p.ocAlt||null,title:p.title,sub:p.sub||"",feats:(p.feats||[]).slice(0,3),thumb:p.thumb&&p.thumb.url?p.thumb.url:"",per:p.one?null:p.per||null,qty:p.one?null:p.qty||null,one:!!p.one,list:p.list||null,pct:p.pct||null});
 let items;
 const shipItem=s=>({d:"Spedizione "+s.c+(s.s?" "+s.s:"")+(s.to?" → "+s.to:"")+(s.whole?" (tutto l'ordine)":s.forNum?" (preventivo n. "+s.forNum+")":""),p:+s.price,q:1,
     meta:{kind:"ship",title:"Spedizione · "+s.c,sub:s.whole?"per tutto l'ordine":s.forNum?"per il preventivo n. "+s.forNum:"",info:shipInfoText(s),icon:s.icon}});
@@ -523,7 +539,7 @@ if(it.kind==="combo"){const cp=comboParts(it);
   items=cp.products.map((p,i)=>({d:p.title+(p.qty>1?" – "+p.qty+" copie":"")+ref(p.num),p:+p.price||0,q:1,meta:Object.assign(pm(p),{tiers:p.tiers||null})}));
   (cp.ship||[]).forEach(s=>items.push(shipItem(s)))}
 else if(it.products&&it.products[0]){const p0=fixProds(it.products)[0];
-  items=[{d:(it.model||p0.title)+(it.n>1?" – "+it.n+" copie":"")+ref(it.num),p:+p0.price||0,q:1,meta:pm(p0)}];
+  items=[{d:(it.model||p0.title)+(it.n>1&&!p0.one?" – "+it.n+" copie":"")+ref(it.num),p:+p0.price||0,q:1,meta:pm(p0)}];
   if(it.ship&&it.ship.price>0)items.push(shipItem(it.ship))}
 else items=[{d:(it.model||"Lavoro")+(it.n>1?" – "+it.n+" copie":"")+ref(it.num),p:+it.price||0,q:1}];
 const reuse=it.pf&&it.pf.num&&!/^PF-/.test(it.pf.num)?it.pf.num:null;
@@ -553,9 +569,9 @@ function comboParts(it){const products=[],ship=[];
   it.parts.forEach((pt,i)=>{const src=Q.items.find(x=>x.id===pt.id)||pt,p0=src.products&&src.products[0]||null,sh=src.ship||null;
     const shipP=sh?+sh.price||0:(+pt.shipPrice||0),price=p0?+p0.price:(+pt.price-shipP);
     products.push({title:pt.model||src.model||prodTitle(p0&&p0.title),
-      sub:((p0&&p0.sub)||pt.sub||"")+(pt.num?" · preventivo n. "+pt.num:""),
+      sub:[p0?p0.sub:pt.sub,pt.num?"preventivo n. "+pt.num:""].filter(Boolean).join(" · "),one:!!(p0&&p0.one),
       feats:p0?p0.feats||[]:(pt.lines||[]).filter(l=>l[2]!=="h"&&!/^Spedizione/.test(l[0])).map(l=>l[0]+(l[1]?": "+l[1]:"")),
-      qty:pt.n||src.n||null,price,per:(pt.n||src.n)>1?price/(pt.n||src.n):null,thumb:(p0&&p0.thumb)||pt.thumb||null,
+      qty:p0&&p0.one?null:pt.n||src.n||null,price,per:!(p0&&p0.one)&&(pt.n||src.n)>1?price/(pt.n||src.n):null,thumb:(p0&&p0.thumb)||pt.thumb||null,
       list:p0&&p0.list||null,pct:p0&&p0.pct||null,tiers:src.tiers||null,num:pt.num,eco:!!(p0&&p0.eco),oc:!!(p0&&p0.oc),ecoAlt:p0&&p0.ecoAlt||null,ocAlt:p0&&p0.ocAlt||null});
   });
   const cs=comboShip(it);return {products,ship:cs?[cs]:null}}
@@ -731,6 +747,11 @@ setTimeout(()=>{if(D.fixWrap1)return;let n=0;
   Q.items.forEach(x=>{const st=x.state||{};if(x.kind==="combo"||!(st.vFull||/wrap/i.test(st.matN||"")))return;
     let ch=false;if(x.tiers){x.tiers=null;ch=true}(x.products||[]).forEach(p=>{if(p.ecoAlt){delete p.ecoAlt;ch=true}});if(ch)n++});
   D.fixWrap1=true;save();if(n){saveQ();renderArchive()}},1700);
+/* una tantum: toglie dai preventivi già salvati i dettagli di produzione che al cliente non servono */
+setTimeout(()=>{if(D.fixClient1)return;let n=0;
+  Q.items.forEach(x=>{if(x.kind!=="combo"&&x.state&&tidyClient(x.state,x.lines||null,x.products&&x.products[0]||null))n++});
+  Q.items.forEach(x=>{if(x.kind==="combo")(x.parts||[]).forEach(pt=>{const s=Q.items.find(y=>y.id===pt.id);if(s&&s.lines&&s.lines.length)pt.lines=s.lines})});
+  D.fixClient1=true;save();if(n){saveQ();renderArchive()}},1800);
 /* correzione una tantum (richiesta utente 2026-12-03): 2026-046 aveva il prezzo a mano preso da una stima online sbagliata (454,31 €) → torna al prezzo calcolato */
 setTimeout(()=>{if(D.fix046)return;const q=Q.items.find(x=>x.num==="2026-046"&&x.state&&x.state.priceOv==="454.31");
   if(q){const th=(q.products||[]).map(p=>p.thumb||null);
@@ -753,7 +774,7 @@ $("qSearch").addEventListener("input",renderArchive);$("qFilter").addEventListen
 /* ===== PDF diretto ===== */
 $("dPf").onclick=()=>{if(DOCMODE){makeProforma(DOCMODE);return}if(!saveQuote())return;makeProforma(CURQ)};
 $("dPdf").onclick=()=>{try{if(!DOCMODE)buildDoc();const d=window.DOCDATA;if(!d||!LAST){setHint("Completa il preventivo.");return}
-const bytes=PDFW.makeQuotePdf(d),nm=((d.title?"Proforma-":"Preventivo-")+(d.num||new Date().toISOString().slice(0,10))+(d.client?"-"+d.client:"")).replace(/[^\w\u00c0-\u017f-]+/g,"_")+".pdf";
+const bytes=PDFW.makeQuotePdf(d),nm=((d.title?"Proforma-":"Preventivo-")+(d.num||new Date().toISOString().slice(0,10))+(d.client||d.model?"-"+(d.client||d.model):"")).replace(/[^\w\u00c0-\u017f-]+/g,"_")+".pdf";
 downloadBytes(bytes,nm,"application/pdf");setHint("PDF creato: "+nm)}catch(e){setHint("Impossibile creare il PDF: "+e.message)}};
 
 /* ===== Backup ===== */

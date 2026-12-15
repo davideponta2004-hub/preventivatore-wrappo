@@ -180,13 +180,29 @@ with sync_playwright() as p:
     pg.select_option("#mat", str(wi)); pg.wait_for_timeout(900)
     wd = pg.evaluate("(buildDoc(),{t:DOCDATA.tiers||null,e:DOCDATA.products[0].ecoAlt||null,box:$('ecoBox').classList.contains('hide'),tt:$('tierOut').innerText})")
     check("wrap: niente quantità consigliate né proposta in carta", wi >= 0 and wd["t"] is None and wd["e"] is None and wd["box"] and "wrap" in wd["tt"], wd)
+    # wrap: il cliente riceve il lavoro finito → niente copie, prezzo a copia, misure dei teli e tipo di taglio
+    s0 = pg.evaluate("snapshot()")
+    pg.evaluate("$('N').value=3;$('cut').checked=true;$('cutType').value='mezzo';$('app').checked=true;calc()")
+    c = pg.evaluate("(buildDoc(),{p:DOCDATA.products[0],l:DOCDATA.lines,pc:DOCDATA.perCopy,h:$('dSheet').innerText,x:docText(DOCDATA)})")
+    bad = [w for w in ("ezzotaglio", "a copia", "copie", "complessit", "Prezzo per copia") if w in c["h"] + c["x"]]
+    check("wrap per il cliente: solo il lavoro finito", not bad and c["p"]["per"] is None and c["p"]["sub"] == "" and c["pc"] == "" and "Applicazione inclusa" in c["h"], (bad, c["p"], c["l"]))
+    pg.evaluate("$('mod').value='Jeep Wrangler';$('vFull').checked=true;$('vFull').dispatchEvent(new Event('change'))")
+    c = pg.evaluate("(buildDoc(),DOCDATA.products[0])")
+    check("wrap integrale per il cliente: senza m² né taglio", c["sub"] == "Wrap integrale" and not any("ezzotaglio" in f or "m²" in f for f in c["feats"]), c)
+    pg.evaluate("(s)=>{restore(s);calc()}", s0)
+    # preventivi già salvati: stessa pulizia (caso vero: 3 teli su un furgone), ripetibile
+    o = pg.evaluate("""()=>{const st={matN:'Vinile adesivo wrap',N:'3',app:true},l=[['Stampa digitale su Vinile adesivo wrap','3 copie da 360 × 66,5 cm'],['Laminazione','Wrap opaco'],['Mezzotaglio','adesivi da staccare dal foglio'],['Applicazione del materiale','7,2 m², complessità: piana']],
+      p={title:'Furgone',sub:'3 copie · 360 × 66,5 cm',per:265,qty:3,feats:l.map(x=>x[0]+': '+x[1])};const a=tidyClient(st,l,p),b=tidyClient(st,l,p);
+      const s={title:'Vetrofania',sub:'1 copia · 50 × 30 cm',feats:['Mezzotaglio: x']},m={title:'Adesivi',sub:'100 copie · 4 × 4 cm',per:1,feats:['Mezzotaglio: x']};
+      tidyClient({matN:'Vinile monomerico',N:'1'},null,s);const mc=tidyClient({matN:'Vinile monomerico',N:'100'},null,m);return {a,b,l,p,s,mc}}""")
+    check("pulizia dei preventivi salvati", o["a"] and not o["b"] and len(o["l"]) == 3 and o["p"]["per"] is None and o["p"]["feats"][-1] == "Applicazione inclusa" and o["s"]["sub"] == "50 × 30 cm" and o["s"]["feats"] == [] and not o["mc"], o)
     pg.select_option("#mat", str(pg.evaluate("D.mats.findIndex(m=>m.t==='p'&&!/wrap/i.test(m.n))"))); pg.wait_for_timeout(700)
     check("non wrap: quantità consigliate di nuovo disponibili", pg.evaluate("!!(window.TIERS&&TIERS.length>1)"))
     pg.select_option("#mat", m0); pg.wait_for_timeout(600)
     # impostazioni tariffe e aggiornamenti
     pg.click("#t3"); pg.wait_for_timeout(100)
     check("tariffe spedizioni in impostazioni", pg.locator("#shT tr").count() == 8, pg.locator("#shT tr").count())
-    check("versione mostrata", "4.1.1" in pg.inner_text("#verTxt"))
+    check("versione mostrata", "4.1.2" in pg.inner_text("#verTxt"))
     check("sincronizzazione: sezione presente e non collegata", "Sincronizzazione PC e link" in pg.inner_text("#set") and pg.evaluate("!syncState().rt") and pg.locator("#syLogin").count() == 1)
     pg.click("#verBtn"); pg.wait_for_timeout(100)
     check("controllo aggiornamenti versione PC", "sostituisci" in pg.inner_text("#verHint"))
@@ -371,6 +387,9 @@ with sync_playwright() as p:
     check("proforma dal preventivo aperto", pf.locator("#vClient").inner_text().startswith("Bianchi") and pg.is_visible("#pfFrame"))
     check("quantità consigliate nella proforma (a riquadri)", "quantità consigliate" in pf.locator("#vTiersRow").inner_text().lower() and pf.locator("#vTiersRow .pq").count() == 5, pf.locator("#vTiersRow").inner_text()[:200])
     check("proforma: riquadro prodotto con titolo vero e prezzo a copia", "Punto" in pf.locator("#vTiles .ptile").first.inner_text() and "a copia" in pf.locator("#vTiles .ptile").first.inner_text(), pf.locator("#vTiles").inner_text()[:200])
+    tt = pg.evaluate("""()=>{const w=$('pfFrame').contentWindow,t0=document.title;let seen=null;w.print=()=>{seen=[w.document.title,document.title]};
+      w.printInvoice();w.dispatchEvent(new w.Event('afterprint'));return {seen,t0,t1:document.title,num:w.document.getElementById('vNum').innerText}}""")
+    check("PDF della proforma: nome = cliente - lavoro - numero", tt["seen"] == ["Bianchi - Punto - " + tt["num"]] * 2 and tt["t0"] == tt["t1"], tt)
     pf.locator("#pName").fill("Ditta di prova"); pg.wait_for_timeout(150)
     check("proforma: intestazione a riquadri (numero, date, Fatturato a / Da)", pf.locator("#vHead .hbox").count() == 3 and pf.locator("#vHead .hparty").count() == 2 and "Ditta di prova" in pf.locator("#vHead").inner_text() and not pf.locator("#vMetaC").is_visible(), (pf.locator("#vHead .hbox").count(), pf.locator("#vHead .hparty").count(), pf.locator("#vHead").inner_text()[:200], pf.locator("#vMetaC").is_visible()))
     pf.locator("#tilesView").uncheck(); pg.wait_for_timeout(100)
