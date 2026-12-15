@@ -74,6 +74,7 @@ p.text(M,y,"CLIENTE",{size:8,bold:true,color:GREY});p.text(M+half,y,"VEICOLO / O
 const cl=p.wrap(d.client||"-",11,false,half-12),md=p.wrap(d.model||"-",11,false,half-12),nL=Math.max(cl.length,md.length);
 for(let i=0;i<nL;i++){if(cl[i]!==undefined)p.text(M,y+i*14,cl[i],{size:11,color:INK});if(md[i]!==undefined)p.text(M+half,y+i*14,md[i],{size:11,color:INK})}
 y+=nL*14+16;
+const qn=n=>Math.round(+n||0).toLocaleString("it-IT",{useGrouping:"always"});
 const eu=v=>v.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:v<1?3:2})+" €";
 /* riquadro: icona/miniatura a sinistra, testi al centro, prezzo a destra */
 /* riquadro prodotto (stile scelto dall'utente): icona/miniatura a sinistra, testi al centro, prezzo a destra */
@@ -105,7 +106,7 @@ if(d.products&&d.products.length){
       notes:[pr.per?{t:eu(pr.per)+" a copia"}:null,pr.pct?{t:"Risparmi "+eu(pr.list-pr.price),b:true,c:SOFTG}:null].filter(Boolean)});
     /* unioni: quantità consigliate del singolo prodotto, in una riga sotto il riquadro */
     if(d.products.length>1&&pr.tiers&&pr.tiers.length>1){const b0=pr.tiers[0].per;
-      const s="Quantità consigliate: "+pr.tiers.slice(1).map(t=>(t.rec?"* ":"")+t.q+" copie "+eu(t.price)+" (-"+Math.round((1-t.per/b0)*100)+"%)").join("   ");
+      const s="Quantità consigliate: "+pr.tiers.slice(1).map(t=>(t.rec?"* ":"")+qn(t.q)+" copie "+eu(t.price)+(t.per<=b0*0.99?" (-"+Math.round((1-t.per/b0)*100)+"%)":"")).join("   ");
       y-=3;p.wrap(s,8.5,false,R-M-12).forEach(t=>{p.text(M+6,y+2,t,{size:8.5,color:GREY});y+=11});y+=6}});
   (Array.isArray(d.ship)?d.ship:(d.ship?[d.ship]:[])).forEach(s=>{const info=window.shipInfoText?shipInfoText(s):(s.eta?"Consegna prevista: "+new Date(s.eta).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}):"");
     tile({title:"Spedizione · "+s.c,subs:(info?[info]:[]).concat(s.forNum?["per il preventivo n. "+s.forNum]:[]),it:s.icon.t,ibg:s.icon.bg,ifg:s.icon.fg,price:s.price,bg:"#fafbf7",notes:[{t:"al costo reale"}]})});
@@ -153,10 +154,10 @@ if(d.tiers&&d.tiers.length>1){const TH=74;if(y+30+TH>p.PH-80){p.newPage();y=M+10
   d.tiers.forEach((t,i)=>{const x=M+i*(tw+gap),cx=x+tw/2;
     p.rect(x,y,tw,TH,t.rec?"#f6fbe9":"#ffffff");p.strokeRect(x,y,tw,TH,t.rec?GREEN:"#dfe3d6",t.rec?1.6:0.8);
     if(t.rec)p.text(cx,y+11,"* CONSIGLIATO",{size:7,bold:true,align:"center",color:INK});
-    p.text(cx,y+25,t.q+" copie",{size:9.5,bold:true,align:"center",color:INK});
+    p.text(cx,y+25,qn(t.q)+" copie",{size:9.5,bold:true,align:"center",color:INK});
     p.text(cx,y+42,eu(t.price),{size:12.5,bold:true,align:"center",color:INK});
     p.text(cx,y+54,eu(t.per)+" a copia",{size:7.5,align:"center",color:GREY});
-    if(i&&b0){const bs="-"+Math.round((1-t.per/b0)*100)+"%",bw=p.width(bs,8,true)+10;p.rect(cx-bw/2,y+58,bw,12,GREEN);p.text(cx,y+67,bs,{size:8,bold:true,align:"center",color:INK})}
+    if(i&&b0&&t.per<=b0*0.99){const bs="-"+Math.round((1-t.per/b0)*100)+"%",bw=p.width(bs,8,true)+10;p.rect(cx-bw/2,y+58,bw,12,GREEN);p.text(cx,y+67,bs,{size:8,bold:true,align:"center",color:INK})}
     else p.text(cx,y+67,"la tua scelta",{size:7,align:"center",color:"#999999"})});
   y+=TH+14}
 const note=d.note||"Importi senza IVA (regime forfettario). Il preventivo è indicativo e può variare in base al file definitivo e alle condizioni del supporto.";

@@ -43,7 +43,7 @@
 </div>
 <label class="sw">Mantieni proporzioni<input type="checkbox" id="lock" checked></label></div>
 
-<div class="card noext"><h2>Disposizione sul rotolo</h2><canvas id="cv" width="900" height="300"></canvas><div id="lay" class="mu" style="margin-top:8px"></div></div>
+<div class="card noext"><h2>Disposizione sul rotolo</h2><canvas id="cv" width="900" height="300"></canvas><div id="lay" class="mu" style="margin-top:8px"></div><div id="bigInfo" class="hide" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.55"></div></div>
 
 <div class="card noext"><h2><span class="n">3</span>Materiale e lavorazioni</h2>
 <div class="grid" style="grid-template-columns:1fr 1fr">
@@ -137,6 +137,7 @@
 <div class="card" id="tierCard"><h2>Quantità consigliate</h2>
 <div class="mu" style="margin:-4px 0 10px">Come fanno i siti online: più copie, prezzo a copia più basso. La riga con ★ è quella che conviene di più al cliente.</div>
 <div id="tierOut" class="sc"></div>
+<label style="margin:10px 0">Quantità da confrontare (facoltativo)<input type="text" id="tierQ" inputmode="numeric" placeholder="automatiche · oppure es. 5.000, 10.000, 25.000"></label>
 <label class="sw">Mostra al cliente nel preventivo e nella proforma<input type="checkbox" id="tierShow" checked></label></div>
 <div class="card"><div id="jobHead" class="mu" style="margin-bottom:10px"></div><details open><summary>Dettaglio costi</summary><div class="sc" style="margin-top:6px"><table id="res"></table></div></details>
 <div class="noprint" style="margin-top:14px"><button class="btn p" id="openDoc">Anteprima ed esporta preventivo</button> <button class="btn" id="saveQ">Salva nell’archivio</button> <button class="btn" id="newQ">Nuovo preventivo</button> <span class="mu" id="saveHint"></span></div></div>

@@ -21,7 +21,7 @@ function jobBlocks(pi){const {it,J}=pi,b=[],tips=[];
   const p0=it.products&&it.products[0];
   const title=(it.model||(p0&&p0.title)||"Lavoro")+" · preventivo n. "+it.num;
   if(!J)return {title,sub:"",thumb:null,blocks:[{h:"Attenzione",items:[{t:"Non riesco a ricalcolare questo preventivo: aprilo dall'Archivio e controllalo a mano.",warn:true}]}],tips};
-  const sub=J.ext?J.N+" biglietti da visita "+num(J.W,1)+" × "+num(J.H,1)+" cm":J.full?"Wrap integrale"+(it.model?" "+it.model:"")+" · circa "+num(J.film,0)+" m² di pellicola":J.N+" "+(J.N===1?"copia":"copie")+" da "+num(J.W,1)+" × "+num(J.H,1)+" cm";
+  const sub=J.ext?qn(J.N)+" biglietti da visita "+num(J.W,1)+" × "+num(J.H,1)+" cm":J.full?"Wrap integrale"+(it.model?" "+it.model:"")+" · circa "+num(J.film,0)+" m² di pellicola":qn(J.N)+" "+(J.N===1?"copia":"copie")+" da "+num(J.W,1)+" × "+num(J.H,1)+" cm";
   if(J.ext){
     const arr=addWorkDays(new Date(),J.supDays);
     b.push({h:"Da ordinare",items:[
@@ -32,7 +32,7 @@ function jobBlocks(pi){const {it,J}=pi,b=[],tips=[];
     tips.push("Prima di ordinare controlla il PDF: 2 mm di abbondanza per lato e testi ad almeno 3 mm dal bordo.","Colori aziendali del cliente: chiedi i codici e usa il profilo colore richiesto dal fornitore.");
   }else{
     const spare=up5(J.lenM*1.1),ord=[];
-    ord.push({t:J.mat+": servono "+num(J.lenM,1)+" m lineari (rotolo da "+num(J.matW,0)+" cm). Con il 10% di scorta per prove e ristampe: "+num(spare,1)+" m. Se in magazzino non bastano, ordinali.",bold:true});
+    ord.push({t:J.mat+": servono "+num(J.lenM,1)+" m lineari (rotolo da "+num(J.matW,0)+" cm"+(J.rolls>1?", "+J.rolls+" rotoli da "+num(J.rollL,0)+" m":"")+"). Con il 10% di scorta per prove e ristampe: "+num(spare,1)+" m. Se in magazzino non bastano, ordinali.",bold:true});
     if(J.lam)ord.push({t:J.lam+": "+num(J.lenM,1)+" m lineari (con scorta "+num(spare,1)+" m).",bold:true});
     if(J.oc)ord.push({t:"Overcoat: circa "+num(J.ocMl,0)+" ml: controlla il livello prima di stampare."});
     ord.push({t:"Inchiostro: circa "+num(J.ink,0)+" ml."});
@@ -44,8 +44,8 @@ function jobBlocks(pi){const {it,J}=pi,b=[],tips=[];
       :J.lam?{t:"TOGLI L'OVERCOAT dalle impostazioni di stampa: il lavoro va laminato con "+J.lam+".",warn:true}
       :{t:"TOGLI L'OVERCOAT e non laminare: il cliente ha scelto il lavoro senza protezione.",warn:true});
     pr.push({t:J.full?"Stampa i pannelli del veicolo: "+num(J.lenM,1)+" m di "+J.mat+", circa "+mins(J.printH)+" min.":
-      "Disponi "+J.N+" "+(J.N===1?"copia":"copie")+": "+J.cols+" per fila × "+J.rows+(J.rows===1?" fila":" file")+(J.rot?" (file ruotato di 90°)":"")+". Lunghezza di stampa "+num(J.lenM,2)+" m, circa "+mins(J.printH)+" min."});
-    if(J.lenM>J.maxLen)pr.push({t:"Supera "+num(J.maxLen,0)+" m: dividi in "+Math.ceil(J.lenM/J.maxLen)+" stampe.",warn:true});
+      "Disponi "+qn(J.N)+" "+(J.N===1?"copia":"copie")+": "+J.cols+" per fila × "+J.rows+(J.rows===1?" fila":" file")+(J.rot?" (file ruotato di 90°)":"")+". Lunghezza di stampa "+num(J.lenM,2)+" m, circa "+mins(J.printH)+" min."});
+    if(J.lenM>J.maxLen)pr.push({t:"Supera "+num(J.maxLen,0)+" m: dividi in "+(J.prints||Math.ceil(J.lenM/J.maxLen))+" stampe.",warn:true});
     if(J.paper)pr.push({t:"Materiale in carta: usa il profilo di stampa per carta adesiva."});
     b.push({h:"Stampa",items:pr});
     const fin=[];

@@ -202,7 +202,7 @@ with sync_playwright() as p:
     # impostazioni tariffe e aggiornamenti
     pg.click("#t3"); pg.wait_for_timeout(100)
     check("tariffe spedizioni in impostazioni", pg.locator("#shT tr").count() == 8, pg.locator("#shT tr").count())
-    check("versione mostrata", "4.1.2" in pg.inner_text("#verTxt"))
+    check("versione mostrata", "4.2.0" in pg.inner_text("#verTxt"))
     check("sincronizzazione: sezione presente e non collegata", "Sincronizzazione PC e link" in pg.inner_text("#set") and pg.evaluate("!syncState().rt") and pg.locator("#syLogin").count() == 1)
     pg.click("#verBtn"); pg.wait_for_timeout(100)
     check("controllo aggiornamenti versione PC", "sostituisci" in pg.inner_text("#verHint"))
@@ -258,6 +258,21 @@ with sync_playwright() as p:
     rows = pg.locator("#tierOut tr").count()
     tiers_txt = pg.inner_text("#tierOut")
     check("quantità: tabella nel preventivo (file intere: 27 per fila)", rows == 6 and pg.evaluate("TIERS.map(t=>t.q)") == [108, 270, 513, 1026, 2511] and "★" in tiers_txt and "27 copie per fila" in tiers_txt, (pg.evaluate("TIERS.map(t=>t.q)"), tiers_txt[:300]))
+    # grandi quantità
+    check("grandi quantità: scala fino a 1 milione", pg.evaluate("tierQuantities(50000)") == [50000, 100000, 250000, 500000, 1000000])
+    g0 = pg.evaluate("snapshot()")
+    g = pg.evaluate("""()=>{$('lock').checked=false;$('W').value=5;$('H').value=5;$('cut').checked=true;$('cutType').value='mezzo';
+      const run=n=>{$('N').value=n;calc();return {p:LAST.price,j:JOB,t:$('lay').innerText,b:$('bigInfo').classList.contains('hide')?'':$('bigInfo').innerText,k:$('kpi').innerText}};
+      const a=run(100),b=run(5000),c=run(50000),t0=performance.now();const d=run(200000),ms=performance.now()-t0;$('tierQ').value='5.000, 10.000 25000 100';$('N').value=1000;calc();
+      const m=computeTiers().map(x=>x.q);run(5000);$('tierQ').value='';buildDoc();return {a,b,c,d,ms,m,h:$('dSheet').innerText,sub:DOCDATA.products[0].sub,q:LAY.cols}}""")
+    cj = g["c"]["j"]; rowsp = int((2500 - pg.evaluate("D.s.head") + pg.evaluate("+$('gap').value")) // (5 + pg.evaluate("+$('gap').value")))
+    check("grandi quantità: stampe, rotoli e scarto contati", cj["prints"] == -(-cj["rows"] // rowsp) and cj["prints"] > 1 and cj["rolls"] == -(-cj["lenM"] // cj["rollL"]) and g["a"]["j"]["prints"] == 1, cj)
+    check("grandi quantità: riepilogo solo quando serve", g["a"]["b"] == "" and "5.000 pezzi" in g["b"]["b"] and "rotoli" in g["c"]["b"] and "primi 10 m" in g["c"]["t"], (g["a"]["b"], g["b"]["b"], g["c"]["b"]))
+    check("grandi quantità: prezzo a copia cala e ha 3 decimali", g["a"]["p"] / 100 > g["b"]["p"] / 5000 > 0 and "0,0" in g["b"]["k"], g["b"]["k"])
+    check("grandi quantità: 200.000 pezzi senza rallentare", g["ms"] < 1500, g["ms"])
+    check("quantità da confrontare scelte a mano", g["m"] == [1000, 5000, 10000, 25000], g["m"])
+    check("documento: 5.000 copie con il punto", g["sub"].startswith("5.000 copie") and "5.000 copie" in g["h"], g["sub"])
+    pg.evaluate("(s)=>{restore(s);calc()}", g0); pg.wait_for_timeout(500)
     check("quantità: file intere del rotolo", pg.evaluate("tierQuantities(100,27)") == [100, 108, 270, 513, 1026] and pg.evaluate("tierQuantities(10,4)") == [10, 12, 28, 52, 100] and pg.evaluate("tierQuantities(500,23)") == [500, 1012, 2507, 5014, 10005])
     check("quantità: il calcolo non cambia il preventivo", pg.input_value("#N") == "108" and pg.evaluate("PXC.N") == 108)
     p250 = pg.evaluate("TIERS[1].price")
