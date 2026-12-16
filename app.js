@@ -6,9 +6,11 @@ const qn=n=>Math.round(+n||0).toLocaleString("it-IT",{useGrouping:"always"});
 const DEF={mats:[
 {n:"Vinile adesivo wrap",t:"p",w:137,l:50,p:180},{n:"Vinile monomerico",t:"p",w:137,l:50,p:90},
 {n:"Laminato lucido",t:"l",w:137,l:50,p:110},{n:"Laminato opaco",t:"l",w:137,l:50,p:115}],
-s:{inkCost:0.16,inkM2:12,edge:1,head:10,pPrice:22000,pYears:5,pHours:1200,pSpeed:12,pRun:0.5,cPrice:4500,cYears:5,cHours:1200,cMin:3,cMinFull:6,cutPcs:4,ocCost:0.2,ocM2:10,leadBase:1,workH:6,lamWait:0,extHandle:1,kPrice:3500,kYears:5,kHours:1200,kSpeed:20,labor:20,setup:15,setupX:5,finish:5,pres:25,over:0,margin:30,minimum:0,bollo:2,appRate:35,hBase:0.5,cx2:1.7,cx3:2.6,washBase:0.15,washMin:0.5,strip:0.4,finishH:0.1,consum:1.5,kmCost:0.5,dis1:2,dis2:5,appMargin:0,kwhPrice:0.3,pKw:1.5,cKw:0.1,kKw:0.5,heatKw:2,maxW:160,maxLen:25,gfxRate:30,rng:15,comm:1500,cciaa:53,assic:500,tel:400,soft:600,mkt:600,util:600,afft:0,form:300,altroF:300,bHours:1000,rev:35000,taxOn:1,coeff:67,impos:5,inpsPct:24,inpsFloor:18808,inpsRid:35,signMount:12,signCut:5,signH:0.4,signAcc:4}};
+s:{inkCost:0.16,inkM2:12,whCost:0.25,whM2:20,whSlow:2,whSet:10,colP:0,colW:152,edge:1,head:10,pPrice:22000,pYears:5,pHours:1200,pSpeed:12,pRun:0.5,cPrice:4500,cYears:5,cHours:1200,cMin:3,cMinFull:6,cutPcs:4,ocCost:0.2,ocM2:10,leadBase:1,workH:6,lamWait:0,extHandle:1,kPrice:3500,kYears:5,kHours:1200,kSpeed:20,labor:20,setup:15,setupX:5,finish:5,pres:25,over:0,margin:30,minimum:0,bollo:2,appRate:35,hBase:0.5,cx2:1.7,cx3:2.6,washBase:0.15,washMin:0.5,strip:0.4,finishH:0.1,consum:1.5,kmCost:0.5,dis1:2,dis2:5,appMargin:0,kwhPrice:0.3,pKw:1.5,cKw:0.1,kKw:0.5,heatKw:2,maxW:160,maxLen:25,gfxRate:30,rng:15,comm:1500,cciaa:53,assic:500,tel:400,soft:600,mkt:600,util:600,afft:0,form:300,altroF:300,bHours:1000,rev:35000,taxOn:1,coeff:67,impos:5,inpsPct:24,inpsFloor:18808,inpsRid:35,signMount:12,signCut:5,signH:0.4,signAcc:4}};
 const GROUPS=[
 ["Inchiostro e rotolo",[["inkCost","Costo inchiostro (€/ml)"],["inkM2","Consumo (ml/m²)"],["ocCost","Overcoat: costo (€/ml)"],["ocM2","Overcoat: consumo (ml/m²)"],["edge","Margine laterale (cm per lato)"],["head","Sfrido testa+coda (cm)"],["maxW","Larghezza massima stampa (cm)"],["maxLen","Lunghezza massima per stampa (m)"]]],
+["Inchiostro bianco (trasparenti e colorati)",[["whCost","Costo inchiostro bianco (€/ml)"],["whM2","Consumo di bianco (ml/m²)"],["whSlow","Stampa più lenta (quante volte)"],["whSet","Preparazione e pulizia del bianco (min)"]]],
+["Wrap in tinta unita",[["colP","Pellicola colorata: prezzo (€ al metro, 0 = come la pellicola wrap)"],["colW","Pellicola colorata: larghezza rotolo (cm)"]]],
 ["Stampante",[["pPrice","Prezzo (€)"],["pYears","Anni ammortamento"],["pHours","Ore lavoro/anno"],["pSpeed","Velocità reale (m²/h)"],["pRun","Manutenzione e usura (€/h)"],["pKw","Potenza in stampa (kW)"]]],
 ["Plotter da taglio",[["cPrice","Prezzo (€)"],["cYears","Anni ammortamento"],["cHours","Ore lavoro/anno"],["cMin","Mezzotaglio: tempo (min/m²)"],["cMinFull","Taglio passante: tempo (min/m²)"],["cutPcs","Taglio passante: separazione pezzi (secondi/pezzo)"],["cKw","Potenza plotter (kW)"]]],
 ["Calandra",[["kPrice","Prezzo (€)"],["kYears","Anni ammortamento"],["kHours","Ore lavoro/anno"],["kSpeed","Velocità (m²/h)"],["kKw","Potenza calandra (kW)"]]],
@@ -132,6 +134,33 @@ $("cutType").addEventListener("change",calc);
 const isPaper=m=>/carta|paper/i.test(m&&m.n||"");
 /* lavoro di wrap (pellicola wrap o veicolo completo): niente carta e niente quantità consigliate, perché più ne fai più costa */
 window.isWrapJob=function(){const m=D.mats[$("mat").value];return $("vFull").checked||/wrap/i.test(m&&m.n||"")};
+
+/* ===== Wrap in tinta unita (colore della mazzetta): pellicola già colorata, quindi niente stampa, inchiostro, laminato e taglio ===== */
+const SWATCH=[["Nero","#131416"],["Antracite","#3d4247"],["Grigio","#8b9094"],["Argento","#c9cdd0"],["Bianco","#ffffff"],["Beige","#cdbb98"],["Rosso","#c3202b"],["Bordeaux","#5e1521"],["Arancione","#ef6a1a"],["Giallo","#f2c21b"],["Verde","#1f7a46"],["Azzurro","#3fa0d8"],["Blu","#1c3f94"],["Viola","#5b2a86"],["Rosa","#e2719f"],["Marrone","#5a3a26"]];
+window.isSolid=()=>$("vFull").checked&&$("vKind").value==="solid"&&!$("ext").checked;
+const solidOf=s=>{const n=String(s.cName||"").trim(),c=String(s.cCode||"").trim();return n||c?[n,n?String(s.cFin||"").toLowerCase():"",c?"· "+c:""].filter(Boolean).join(" ").replace(/^· /,""):"colore da scegliere dalla mazzetta"};
+const solidName=()=>solidOf({cName:$("cName").value,cFin:$("cFin").value,cCode:$("cCode").value});
+/* prezzo al metro: scritto nel preventivo, oppure da Impostazioni, oppure come la pellicola wrap da stampa */
+const colDef=()=>{if(+D.s.colP>0)return +D.s.colP;const w=D.mats.find(m=>m.t==="p"&&/wrap/i.test(m.n)&&m.l>0);return w?Math.round(w.p/w.l*100)/100:0};
+const curMat=()=>{if(!isSolid())return D.mats[$("mat").value];const p=+$("cPrice").value||colDef();return {n:"Pellicola colorata "+solidName(),t:"p",w:+D.s.colW||152,l:25,p:p*25,solid:true}};
+/* ===== Inchiostro bianco: su materiale trasparente o colorato i colori hanno bisogno del bianco sotto ===== */
+const needsWhite=m=>{const n=String(m&&m.n||"");return /traspar|transpar|clear|colorat|fluo|\bner[oa]\b|\boro\b|argent|metal|crom|specchi|riflett|rifrang/i.test(n)&&!isPaper(m)};
+function jobSync(){
+  const full=$("vFull").checked,sol=isSolid(),m=D.mats[$("mat").value];
+  document.body.classList.toggle("fullmode",full&&!$("ext").checked);document.body.classList.toggle("solidmode",sol);
+  [["vBox","vFull"],["sgBox","sg"],["gfxBox","gfx"],["appBox","app"],["extBox","ext"]].forEach(([b,c])=>$(b).classList.toggle("hide",!$(c).checked));
+  document.querySelectorAll(".vk button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===$("vKind").value));
+  $("vSolid").classList.toggle("hide",!sol);$("cPrice").placeholder=colDef().toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const cn=$("cName").value.trim().toLowerCase();document.querySelectorAll("#vSw button").forEach(b=>b.setAttribute("aria-pressed",b.title.toLowerCase()===cn));
+  if($("whiteM").value!=="1")$("white").checked=needsWhite(m)}
+function whiteHint(wx){const m=D.mats[$("mat").value],on=$("white").checked;
+  $("whiteHint").textContent=on?(wx>0?"Sovrapprezzo + "+eur(wx):"Su questo materiale non serve"):needsWhite(m)?"⚠ Su questo materiale serve":"Su trasparente o colorato"}
+$("vSw").innerHTML=SWATCH.map(([n,c])=>"<button type='button' title='"+n+"' aria-label='"+n+"' aria-pressed='false' style='background:"+c+"'></button>").join("");
+$("vSw").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("cName").value=b.title;calc()});
+document.querySelectorAll(".vk button").forEach(b=>b.onclick=()=>{$("vKind").value=b.dataset.k;calc()});
+["cName","cFin","cCode","cPrice"].forEach(i=>$(i).addEventListener("input",()=>calc()));
+$("white").addEventListener("change",()=>{$("whiteM").value="1";calc()});
+$("mat").addEventListener("input",()=>{$("whiteM").value=""},true);
 const paperIdx=()=>D.mats.findIndex(x=>x.t==="p"&&isPaper(x));
 function ecoSync(){const m=D.mats[$("mat").value],on=$("eco").checked,pi=paperIdx();
   /* se con la scelta ecologica accesa si sceglie a mano un vinile, la scelta si spegne */
@@ -188,48 +217,50 @@ $("appSync").onclick=()=>{$("appArea").dataset.m="";calc()};
 
 let LAY=null,LAST=null,CURQ=null;
 function calc(){
+jobSync();
 {const ex=$("ext").checked;document.body.classList.toggle("extmode",ex);$("extBox").classList.toggle("hide",!ex);if(ex)return calcExt()}
 if(typeof ecoSync==="function")ecoSync();
 const s=D.s,g=+$("gap").value||0;
-const m=D.mats[$("mat").value],bad=t=>{$("res").innerHTML="<tr><td>"+t+"</td></tr>";$("price").textContent="–";$("psub").textContent="";$("range").textContent="";$("kpi").innerHTML="";$("lay").textContent="";$("bigInfo").classList.add("hide");LAY=null;LAST=null;window.PROD=null;window.JOB=null;draw()};
+const sol=isSolid(),m=curMat(),bad=t=>{$("res").innerHTML="<tr><td>"+t+"</td></tr>";$("price").textContent="–";$("psub").textContent="";$("range").textContent="";$("kpi").innerHTML="";$("lay").textContent="";$("bigInfo").classList.add("hide");LAY=null;LAST=null;window.PROD=null;window.JOB=null;window.PXC=null;whiteHint(0);if(window.pxUpdate)pxUpdate();draw()};
 const full=$("vFull").checked;let film=0;window.VFILM=0;window.VSURF=null;
 ["W","H","N"].forEach(i=>$(i).readOnly=false);
 if(!full&&window.VSAVE){$("W").value=VSAVE.W;$("H").value=VSAVE.H;$("N").value=VSAVE.N;window.VSAVE=null;window.VLAST=null}
 if(full){if(!window.VSAVE)window.VSAVE={W:$("W").value,H:$("H").value,N:$("N").value};const v=findVeh($("mod").value);film=v?v.m:(+$("vMan").value||0);
 if(v&&window.VLAST!==v.n){window.VLAST=v.n;$("appCx").value=v.t==="v"?"1":"2";$("appArea").dataset.m=""}
 $("vManL").classList.toggle("hide",!!v);
-$("vInfo").textContent=v?v.n+": circa "+num(v.m,0)+" m\u00b2 di pellicola (stima abbondante, include tetto e paraurti), superficie da applicare \u2248 "+num(v.m/1.2,0)+" m\u00b2.":"Modello non in elenco: scegline uno dal menu a tendina oppure inserisci i m\u00b2 a mano.";
+$("vInfo").classList.toggle("need",!(film>0));$("vInfo").textContent=v?v.n+": circa "+num(v.m,0)+" m\u00b2 di pellicola, tetto e paraurti compresi.":film>0?"Circa "+num(film,0)+" m\u00b2 di pellicola.":"Scrivi qui sopra il modello del veicolo, oppure i metri quadri.";
 if(!(film>0))return bad("Veicolo completo: seleziona un modello dall\u2019elenco o inserisci i m\u00b2 di pellicola.");
-const m0=D.mats[$("mat").value];if(!m0)return bad("Scegli il materiale.");
-const u0=Math.min(m0.w,s.maxW)-2*s.edge;if(u0<=0)return bad("Larghezza del rotolo non valida.");
+const m0=m;if(!m0)return bad("Scegli il materiale.");
+const u0=sol?m0.w:Math.min(m0.w,s.maxW)-2*s.edge;if(u0<=0)return bad("Larghezza del rotolo non valida.");
 $("W").value=u0.toFixed(1);$("H").value=(film*10000/u0).toFixed(1);$("N").value=1;["W","H","N"].forEach(i=>$(i).readOnly=true);
 window.VFILM=film;window.VSURF=film/1.2}
 const W=+$("W").value,H=+$("H").value,N=Math.max(1,Math.floor(+$("N").value)||1);
 if(!m||!W||!H)return bad("Inserisci misure e materiale.");
-const uw=Math.min(m.w,s.maxW)-2*s.edge;
-const opt=(pw,ph,rot)=>{const cols=Math.floor((uw+g)/(pw+g));if(cols<1)return null;const rows=Math.ceil(N/cols);return{cols,rows,pw,ph,rot,len:rows*(ph+g)-g+s.head}};
+const uw=sol?m.w:Math.min(m.w,s.maxW)-2*s.edge,head=sol?0:+s.head||0;
+const whiteOn=!sol&&$("white").checked&&!isPaper(m);
+const opt=(pw,ph,rot)=>{const cols=Math.floor((uw+g)/(pw+g));if(cols<1)return null;const rows=Math.ceil(N/cols);return{cols,rows,pw,ph,rot,len:rows*(ph+g)-g+head}};
 const A=opt(W,H,false),B=opt(H,W,true),best=A&&B?(B.len<A.len?B:A):(A||B);
 if(!best)return bad("Il file non entra nella larghezza utile del rotolo ("+num(uw)+" cm).");
 LAY=Object.assign({N,g,rw:m.w},best);
 /* lavori lunghi: oltre la lunghezza massima servono più stampe (ognuna con il suo scarto testa+coda) e, finito il rotolo, un cambio rotolo */
-const hdL=+s.head||0,mxL=(+s.maxLen||0)*100,rowsP=mxL>0?Math.floor((mxL-hdL+g)/(best.ph+g)):0,
+const hdL=head,mxL=sol?0:(+s.maxLen||0)*100,rowsP=mxL>0?Math.floor((mxL-hdL+g)/(best.ph+g)):0,
 prints=!(mxL>0)||best.len<=mxL?1:rowsP>0?Math.ceil(best.rows/rowsP):Math.ceil((best.len-hdL)/Math.max(1,mxL-hdL)),
-lenM=(best.len+(prints-1)*hdL)/100,rolls=m.l>0?Math.max(1,Math.ceil(lenM/m.l-1e-6)):1,setupMin=(+s.setup||0)+(Math.max(prints,rolls)-1)*(+s.setupX||0);
-const used=lenM*m.w/100,net=W*H*N/10000,scrap=used-net,scrapPct=used?scrap/used*100:0;
+lenM=(best.len+(prints-1)*hdL)/100,rolls=m.l>0?Math.max(1,Math.ceil(lenM/m.l-1e-6)):1,setupMin=(+s.setup||0)+(whiteOn?+s.whSet||0:0)+(Math.max(prints,rolls)-1)*(+s.setupX||0);
+const used=lenM*m.w/100,net=W*H*N/10000,scrap=used-net,scrapPct=used?Math.max(0,scrap/used*100):0;
 const perM=m.l?m.p/m.l:0,perM2=m.w?perM/(m.w/100):0,matCost=lenM*perM;
-const lm=$("lam").value!==""?D.mats[$("lam").value]:null,lamCost=lm?lenM*(lm.l?lm.p/lm.l:0):0;
-const ink=net*s.inkM2,inkCost=ink*s.inkCost;
+const finM=sol?0:+s.finish||0,lm=!sol&&$("lam").value!==""?D.mats[$("lam").value]:null,lamCost=lm?lenM*(lm.l?lm.p/lm.l:0):0;
+const ink=sol?0:net*s.inkM2,whMl=whiteOn?net*(+s.whM2||0):0,whInk=whMl*(+s.whCost||0),inkCost=ink*s.inkCost;
 /* Overcoat (vernice protettiva stampata, scelta ecologica): costo come l'inchiostro, ml/m² da Impostazioni */
-const ocOn=window.FORCE_OC!==undefined?!!window.FORCE_OC:$("oc").checked,ocMl=ocOn?net*(s.ocM2||0):0,ocCost=ocMl*(s.ocCost||0);
+const ocOn=sol?false:window.FORCE_OC!==undefined?!!window.FORCE_OC:$("oc").checked,ocMl=ocOn?net*(s.ocM2||0):0,ocCost=ocMl*(s.ocCost||0);
 const am=(p,y,h)=>y&&h?p/y/h:0,ammP=am(s.pPrice,s.pYears,s.pHours),ammC=am(s.cPrice,s.cYears,s.cHours),ammK=am(s.kPrice,s.kYears,s.kHours);
 /* taglio: mezzotaglio (solo pellicola) o passante (anche il supporto: più lento + separazione dei pezzi a mano) */
-const doCut=$("cut").checked,cutFull=doCut&&$("cutType").value==="full",printH=s.pSpeed?net/s.pSpeed:0,cutH=doCut?net*(cutFull?(s.cMinFull||s.cMin*2):s.cMin)/60:0,lamH=lm&&s.kSpeed?net/s.kSpeed:0;
+const doCut=!sol&&$("cut").checked,cutFull=doCut&&$("cutType").value==="full",printH0=!sol&&s.pSpeed?net/s.pSpeed:0,printH=printH0*(whiteOn?Math.max(1,+s.whSlow||1):1),cutH=doCut?net*(cutFull?(s.cMinFull||s.cMin*2):s.cMin)/60:0,lamH=lm&&s.kSpeed?net/s.kSpeed:0;
 const sepH=cutFull?N*(s.cutPcs||0)/3600:0;
 $("cutTypeL").classList.toggle("hide",!doCut);$("cutHint").textContent=!doCut?"":cutFull?"Taglio passante: plotter più lento e "+num(s.cutPcs||0,0)+" s a pezzo per separarli (≈ "+num(sepH*60,0)+" min per "+N+" pezzi).":"Mezzotaglio: gli adesivi restano sul foglio/rotolo e il cliente li stacca.";
 const printC=printH*(ammP+s.pRun),cutC=cutH*ammC,lamC=lamH*ammK;
 const elec=printH*s.pKw+cutH*s.cKw+lamH*s.kKw,elecC=elec*s.kwhPrice;
-const labH=(setupMin+s.finish*net)/60+(printH+cutH)*s.pres/100+lamH+sepH,labC=labH*s.labor;
-const cost=matCost+lamCost+inkCost+ocCost+printC+cutC+lamC+elecC+labC+s.over;
+const labH=(setupMin+finM*net)/60+(printH+cutH)*s.pres/100+lamH+sepH,labC=labH*s.labor;
+const cost=matCost+lamCost+inkCost+whInk+ocCost+printC+cutC+lamC+elecC+labC+s.over;
 let appCost=0,appH=0,ap=null;
 if($("app").checked){
 if(!$("appArea").dataset.m)$("appArea").value=Math.round((window.VSURF||net)*10)/10;
@@ -239,7 +270,7 @@ appH=ap.wash+ap.dis+ap.strip+ap.lay+ap.fin;
 ap.heat=appH*s.heatKw*s.kwhPrice;appCost=appH*R+ap.cons+ap.extra+ap.trip+ap.heat}
 const eM=$("err").checked?(+$("errM").value||0):0,eL=$("err").checked?(+$("errL").value||0):0;
 $("errHint").textContent=net>15?"Lavoro grande: valuta una percentuale più alta (8–10%).":"Sui lavori grandi è normale dover rifare qualche pezzo.";
-const rsvM=(matCost+lamCost+inkCost+ocCost+printC+cutC+lamC+elecC)*eM/100,rsvL=ap?((ap.lay+ap.fin)*(ap.R+s.heatKw*s.kwhPrice)+ap.cons)*eL/100:0;
+const rsvM=(matCost+lamCost+inkCost+whInk+ocCost+printC+cutC+lamC+elecC)*eM/100,rsvL=ap?((ap.lay+ap.fin)*(ap.R+s.heatKw*s.kwhPrice)+ap.cons)*eL/100:0;
 const gfxFix=+$("gfxFix").value||0,gfxC=$("gfx").checked?(gfxFix>0?gfxFix:(+$("gfxH").value||0)*s.gfxRate):0;
 let sg={c:0,h:0,parts:[]};const sgInfo=$("sgInfo");sgInfo.textContent="";window.SGPER=null;
 if($("sg").checked){const p=D.mats[$("sup").value];
@@ -252,26 +283,30 @@ if($("sgCut").checked)lab("Taglio e sagomatura pannelli",N*s.signCut/60);
 if($("sgInst").checked){const hh=N*s.signH,acc=N*s.signAcc;sg.h+=hh;sg.parts.push(["Installazione in loco",N+" pezzi × "+num(s.signH,1)+" h × "+eur(s.appRate)+"/h",hh*s.appRate]);sg.parts.push(["Accessori e fissaggi",N+" pezzi × "+eur(s.signAcc),acc]);sg.c+=hh*s.appRate+acc}}
 const an=annual(),hrsJob=labH+appH+sg.h+($("gfx").checked?(+$("gfxH").value||0):0)+(printH+cutH)*(1-s.pres/100),fixC=hrsJob*an.fixH;
 /* tempo di lavorazione in laboratorio → giorni lavorativi prima di poter spedire */
-{const instH=$("sg").checked&&$("sgInst").checked?N*(s.signH||0):0,shopH=printH+cutH+lamH+sepH+(setupMin+s.finish*net)/60+Math.max(0,sg.h-instH)+($("gfx").checked?(+$("gfxH").value||0):0);
+{const instH=$("sg").checked&&$("sgInst").checked?N*(s.signH||0):0,shopH=printH+cutH+lamH+sepH+(setupMin+finM*net)/60+Math.max(0,sg.h-instH)+($("gfx").checked?(+$("gfxH").value||0):0);
  window.PROD={days:(+s.leadBase||0)+Math.max(1,Math.ceil(shopH/(+s.workH||6)))+(lm?(+s.lamWait||0):0),h:shopH,ext:false}}
-window.JOB={ext:false,N,W,H,full,film:window.VFILM||0,mat:m.n,matW:m.w,paper:isPaper(m),lenM,prints,rolls,rollL:m.l||0,used,net,cols:best.cols,rows:best.rows,rot:best.rot,pw:best.pw,ph:best.ph,gap:g,edge:s.edge,head:s.head,uw,
+window.JOB={ext:false,N,W,H,full,film:window.VFILM||0,mat:m.n,matW:m.w,paper:isPaper(m),lenM,prints,rolls,rollL:m.l||0,used,net,cols:best.cols,rows:best.rows,rot:best.rot,pw:best.pw,ph:best.ph,gap:g,edge:sol?0:s.edge,head,uw,solid:sol?solidName():"",white:whiteOn,whMl,
   lam:lm?lm.n:"",oc:ocOn,ocMl,ink,cut:doCut,cutFull,printH,cutH,lamH,sepH,labH,app:ap?{A:ap.A,h:appH,cx:$("appCx").value,km:+$("appKm").value||0,strip:$("appStrip").checked,dis:+$("appDis").value||0}:null,
   sg:$("sg").checked?{sup:sg.sup||"",sheets:sg.sheets||0,per:sg.per||0,mount:$("sgMount").checked,cutp:$("sgCut").checked,inst:$("sgInst").checked}:null,gfx:$("gfx").checked?(+$("gfxH").value||0):0,gfxFix:$("gfx").checked&&(+$("gfxFix").value||0)>0,maxLen:s.maxLen};
 const totCost=cost+appCost+rsvM+rsvL+gfxC+fixC+sg.c;
 const taxR=s.taxOn?an.rate:0,base=(cost+rsvM+fixC+sg.c)*(1+s.margin/100)+(appCost+rsvL)*(1+s.appMargin/100)+gfxC;
 let price=base/(1-taxR);const minA=price<s.minimum;if(minA)price=s.minimum;
 /* prezzo finale scelto (riquadro «Prezzo consigliato»): sostituisce il calcolato, spedizione esclusa */
-const calcPrice=price;window.PXC={calc:calcPrice,ov:0,cost:totCost,taxR,N,W,H,film:window.VFILM||0,sg:$("sg").checked};
+const calcPrice=price;/* quanto pesa il bianco sul prezzo: si aggiunge anche ai prezzi consigliati, perché l'online è per vinile bianco */
+let wx=0;if(whiteOn&&!minA){const dP=printH-printH0,dS=(+s.whSet||0)/60;wx=((whInk+dP*(ammP+s.pRun+s.pKw*s.kwhPrice))*(1+eM/100)+(dS+dP*s.pres/100)*s.labor+(dS+dP)*an.fixH)*(1+s.margin/100)/(1-taxR)}
+whiteHint(wx);window.WHITEX=wx;
+window.PXC={calc:calcPrice,wx,ov:0,cost:totCost,taxR,N,W,H,film:window.VFILM||0,sg:$("sg").checked};
 const ov=window.pxOv?pxOv(window.PXC):+$("priceOv").value||0;window.PXC.ov=ov;if(ov>0)price=ov;
 const shipC=Math.max(0,+$("shipC").value||0);price+=shipC;const bollo=price>77.47?s.bollo:0,taxAmt=price*taxR;LAST={price,bollo};
 const row=(a,b,c)=>"<tr><td>"+a+(b?"<span class='mu'>"+b+"</span>":"")+"</td><td class='r'>"+c+"</td></tr>",sec=a=>"<tr class='sec'><td colspan='2'>"+a+"</td></tr>";
 let h=sec("Materiali")+row(m.n,num(lenM)+" m × "+eur(perM)+"/m ("+eur(perM2)+"/m²)",eur(matCost));
 if(lm)h+=row(lm.n,num(lenM)+" m lineari",eur(lamCost));
-h+=sec("Consumabili")+row("Inchiostro","≈ "+num(ink,0)+" ml su "+num(net)+" m² stampati",eur(inkCost))+(ocOn?row("Overcoat (vernice protettiva stampata)","≈ "+num(ocMl,0)+" ml × "+eur(s.ocCost||0)+"/ml",eur(ocCost)):"");
-h+=sec("Macchinari")+row("Stampante HP Latex",num(printH*60,0)+" min × "+eur(ammP+s.pRun)+"/h (ammortamento + usura)",eur(printC));
+if(!sol)h+=sec("Consumabili")+row("Inchiostro","≈ "+num(ink,0)+" ml su "+num(net)+" m² stampati",eur(inkCost))+(whiteOn?row("Inchiostro bianco","≈ "+num(whMl,0)+" ml · la stampa è più lenta",eur(whInk)):"")+(ocOn?row("Overcoat (vernice protettiva stampata)","≈ "+num(ocMl,0)+" ml × "+eur(s.ocCost||0)+"/ml",eur(ocCost)):"");
+if(!sol)h+=sec("Macchinari")+row("Stampante HP Latex",num(printH*60,0)+" min × "+eur(ammP+s.pRun)+"/h (ammortamento + usura)",eur(printC));
 if(doCut)h+=row("Plotter da taglio · "+(cutFull?"taglio passante":"mezzotaglio"),num(cutH*60,0)+" min × "+eur(ammC)+"/h",eur(cutC));
 if(lm)h+=row("Calandra",num(lamH*60,0)+" min × "+eur(ammK)+"/h",eur(lamC));
-h+=row("Energia elettrica macchinari",num(elec,1)+" kWh × "+eur(s.kwhPrice)+"/kWh",eur(elecC))+sec("Manodopera")+row("Personale",num(labH)+" h × "+eur(s.labor)+"/h"+(sepH?" · di cui "+num(sepH*60,0)+" min per separare i pezzi":""),eur(labC));
+if(!sol)h+=row("Energia elettrica macchinari",num(elec,1)+" kWh × "+eur(s.kwhPrice)+"/kWh",eur(elecC));
+h+=sec("Manodopera")+row("Personale",num(labH)+" h × "+eur(s.labor)+"/h"+(sepH?" · di cui "+num(sepH*60,0)+" min per separare i pezzi":""),eur(labC));
 if(s.over)h+=row("Costi fissi per lavoro","",eur(s.over));
 if(ap){const hr=(l,x)=>x>0?row(l,num(x)+" h × "+eur(ap.R)+"/h",eur(x*ap.R)):"";
 h+=sec("Applicazione")+hr("Lavaggio e preparazione superficie",ap.wash)+hr("Smontaggio e rimontaggio componenti",ap.dis)+hr("Rimozione vecchia pellicola",ap.strip)+hr("Posa della pellicola su "+num(ap.A)+" m²",ap.lay)+hr("Rifiniture e post-riscaldamento",ap.fin)+row("Materiali di consumo posa",num(ap.A)+" m² × "+eur(s.consum),eur(ap.cons))+(ap.trip?row("Trasferta",num(+$("appKm").value)+" km andata e ritorno",eur(ap.trip)):"")+row("Riscaldamento del locale",num(appH*s.heatKw,1)+" kWh × "+eur(s.kwhPrice)+"/kWh",eur(ap.heat))+row("Ore totali di posa","circa "+num(Math.ceil(appH/8*2)/2,1)+" giorni da 8 h",num(appH,1)+" h")}
@@ -285,7 +320,7 @@ h+="<tr class='tot'><td>Prezzo (senza IVA, regime forfettario)</td><td class='r'
 $("res").innerHTML=h;$("jobHead").textContent=[$("mod").value&&"Preventivo per: "+$("mod").value,$("cli").value&&"Cliente: "+$("cli").value,new Date().toLocaleDateString("it-IT")].filter(Boolean).join(" · ");
 $("price").textContent=eur(price);$("psub").textContent=(ov>0?($("pxLvl").value?"Prezzo "+({lo:"basso",md:"medio",hi:"alto"})[$("pxLvl").value]+" scelto da te":"Prezzo scritto a mano")+" (calcolato: "+eur(calcPrice+shipC)+") · ":"")+(bollo?"+ marca da bollo "+eur(bollo)+" · totale "+eur(price+bollo):"Senza IVA · regime forfettario");
 if(window.pxUpdate)pxUpdate();if(window.tiersSchedule)tiersSchedule();
-$("range").textContent=hasFile?"":"Stima senza file: indicativamente tra "+eur(price*(1-s.rng/100))+" e "+eur(price*(1+s.rng/100));
+$("range").textContent=hasFile||sol?"":"Stima senza file: indicativamente tra "+eur(price*(1-s.rng/100))+" e "+eur(price*(1+s.rng/100));
 const k=(a,b)=>"<div><small>"+a+"</small><b>"+b+"</b></div>";
 $("kpi").innerHTML=k("Per copia",price/N<1?(price/N).toLocaleString("it-IT",{minimumFractionDigits:3,maximumFractionDigits:3})+" €":eur(price/N))+k("Rotolo",num(lenM)+" m")+k("Sfrido",num(scrapPct,1)+"%")+k("Utile netto",eur(price-totCost-taxAmt))+k("Pronto in",PROD.days+" gg lavorativi")+(window.shipDateSync&&shipDateSync(),"")+(appH?k("Ore di posa",num(appH,1)+" h"):"");
 $("lay").textContent=best.cols+(best.cols===1?" copia":" copie")+" per riga × "+qn(best.rows)+(best.rows===1?" riga":" righe")+(best.rot?" · file ruotato di 90°":"")+" · "+num(net)+" m² stampati su "+num(used)+" m² di materiale"+(lenM>s.maxLen?" · ⚠ Supera il limite di "+num(s.maxLen,0)+" m: servono "+prints+" stampe separate":"")+(drawLen(best)<best.len?" · il disegno mostra solo i primi "+num(drawLen(best)/100,0)+" m":"");
@@ -415,24 +450,25 @@ function tidyClient(st,lines,prod){
   if(!st||st.ext)return false;
   const before=JSON.stringify([lines,prod]),full=!!st.vFull,wrap=full||/wrap/i.test(st.matN||""),one=(Math.floor(+st.N)||1)===1,noCut=wrap||!!st.app||one;
   const isCut=t=>/^(Mezzotaglio|Taglio passante)/.test(t),isApp=t=>/^Applicazione del materiale/.test(t),isFull=t=>/^Wrap integrale: /.test(t);
-  const strip=t=>/rimozione della vecchia pellicola/.test(t)?"con rimozione della vecchia pellicola":"",mat="Stampa digitale su "+(st.matN||"pellicola");
+  const strip=t=>/rimozione della vecchia pellicola/.test(t)?"con rimozione della vecchia pellicola":"",mat=st.solid?"Pellicola colorata: "+st.solid:"Stampa digitale su "+(st.matN||"pellicola");
   if(lines){const o=lines.filter(l=>l[2]==="h"||!(noCut&&isCut(l[0]))).map(l=>isApp(l[0])?["Applicazione inclusa",strip(l[1]||"")]:isFull(l[0])?[l[0],mat]:
       /^Stampa digitale su /.test(l[0])?[l[0],wrap?"":one?String(l[1]||"").replace(/^1 copia da /,""):l[1]]:l);
     lines.splice(0,lines.length,...o)}
   if(prod){prod.feats=(prod.feats||[]).filter(f=>!(noCut&&isCut(f))).map(f=>isApp(f)?["Applicazione inclusa",strip(f)].filter(Boolean).join(", "):isFull(f)?mat:f);
-    if(wrap){prod.one=true;prod.per=null;prod.sub=full?"Wrap integrale":"";[prod.ocAlt,prod.ecoAlt].forEach(a=>{if(a)a.per=null})}
+    if(wrap){prod.one=true;prod.per=null;prod.sub=full?"Wrap integrale"+(st.solid?" · tinta unita":""):"";[prod.ocAlt,prod.ecoAlt].forEach(a=>{if(a)a.per=null})}
     else if(one)prod.sub=String(prod.sub||"").replace(/^1 copia · /,"")}
   return JSON.stringify([lines,prod])!==before}
 function buildDoc(){
 const el=$("dSheet");
 if(!LAST){el.innerHTML="<p>Completa misure e materiale per generare il preventivo.</p>";return}
 const W=+$("W").value,H=+$("H").value,N=Math.max(1,Math.floor(+$("N").value)||1);
-const m=D.mats[$("mat").value],lm=$("lam").value!==""?D.mats[$("lam").value]:null,sp=$("sg").checked?D.mats[$("sup").value]:null;
+const sol=isSolid(),m=curMat(),lm=!sol&&$("lam").value!==""?D.mats[$("lam").value]:null,sp=$("sg").checked?D.mats[$("sup").value]:null;
 const L=[["Stampa digitale su "+(m?m.n:""),qn(N)+" "+(N===1?"copia":"copie")+" da "+num(W,1)+" × "+num(H,1)+" cm"]];
 if(lm)L.push(["Laminazione",lm.n]);
-if($("oc").checked)L.push(["Protezione Overcoat","vernice trasparente al posto della pellicola: senza plastica"]);
+if(!sol&&$("oc").checked)L.push(["Protezione Overcoat","vernice trasparente al posto della pellicola: senza plastica"]);
 if($("vFull").checked&&window.VFILM)L[0]=["Wrap integrale: "+($("mod").value||"veicolo"),"circa "+num(window.VFILM,0)+" m\u00b2 di "+(m?m.n:"pellicola")];
-if($("cut").checked)L.push($("cutType").value==="full"?["Taglio passante","adesivi singoli già sagomati"]:["Mezzotaglio","adesivi da staccare dal foglio"]);
+if(!sol&&$("white").checked&&!isPaper(m))L.push(["Inchiostro bianco","colori pieni anche su materiale trasparente o colorato"]);
+if(!sol&&$("cut").checked)L.push($("cutType").value==="full"?["Taglio passante","adesivi singoli già sagomati"]:["Mezzotaglio","adesivi da staccare dal foglio"]);
 if($("sg").checked){const o=[];if($("sgMount").checked)o.push("accoppiatura");if($("sgCut").checked)o.push("taglio e sagomatura");if($("sgInst").checked)o.push("installazione in loco");L.push(["Cartellonistica"+(sp?": "+sp.n:""),o.join(", ")])}
 if($("gfx").checked)L.push(["Realizzazione grafica",""]);
 if((+$("shipC").value||0)>0)L.push(["Spedizione",eur(+$("shipC").value)]);
@@ -449,10 +485,10 @@ const dd={num:CURQ?CURQ.num:"",date:today,client:$("cli").value,model:$("mod").v
 {const ship=Math.max(0,+$("shipC").value||0),pp=LAST.price-ship,full=$("vFull").checked;
  const feats=L.slice(1).filter(x=>!/^Spedizione/.test(x[0])&&!/^Protezione Overcoat/.test(x[0])).map(x=>x[0]+(x[1]?": "+x[1]:""));
  const ex=$("ext").checked;
- const pr={title:$("mod").value||(ex?"Biglietti da visita":$("sg").checked?"Pannelli personalizzati":"Adesivi personalizzati"),sub:full?"Wrap integrale · circa "+num(window.VFILM||0,0)+" m² di pellicola":qn(N)+" "+(N===1?"copia":"copie")+" · "+num(W,1)+" × "+num(H,1)+" cm",
-   feats:[L[0][0]].concat(feats),qty:N,price:pp,per:N>1?pp/N:null,thumb:hasFile&&window.FILETHUMB?FILETHUMB:null};
- if(!ex&&$("oc").checked)pr.oc=true;
- if(!ex&&$("eco").checked&&isPaper(m))pr.eco=true;
+ const pr={title:$("mod").value||(ex?"Biglietti da visita":full?"Wrap completo":$("sg").checked?"Pannelli personalizzati":"Adesivi personalizzati"),sub:full?"Wrap integrale · circa "+num(window.VFILM||0,0)+" m² di pellicola":qn(N)+" "+(N===1?"copia":"copie")+" · "+num(W,1)+" × "+num(H,1)+" cm",
+   feats:[L[0][0]].concat(feats),qty:N,price:pp,per:N>1?pp/N:null,thumb:!sol&&hasFile&&window.FILETHUMB?FILETHUMB:null};
+ if(!ex&&!sol&&$("oc").checked)pr.oc=true;
+ if(!ex&&!sol&&$("eco").checked&&isPaper(m))pr.eco=true;
  else if(!ex&&!full){const ea=ecoAltPrice();if(ea)pr.ecoAlt=ea}
  if(!ex&&!full&&lm){const oa=ocAltPrice();if(oa)pr.ocAlt=oa}
  if(!full&&!ex&&$("pxShow").checked&&window.compResult){const r=compResult();/* solo con stima affidabile (almeno "discreta") */if(r&&r.pr&&!r.pr.bad&&!r.pr.out&&r.pr.quality!=="grezza"&&r.online>pp){const pct=Math.floor((r.online-pp)/r.online*100);if(pct>=1){pr.list=r.online;pr.pct=pct}}}
@@ -465,7 +501,7 @@ const dd={num:CURQ?CURQ.num:"",date:today,client:$("cli").value,model:$("mod").v
      if(shipManual()){const r=shipReady();dd.ship.shipOn=r.toISOString();const eta=dd.ship.days!=null?addWorkDays(r,dd.ship.days):null;dd.ship.eta=eta?eta.toISOString():""}
      else{const eta=dd.ship.days!=null?addWorkDays(new Date(),P.days+dd.ship.days):(dd.ship.eta?addWorkDays(dd.ship.eta,P.days):null);dd.ship.eta=eta?eta.toISOString():""}}}
  else if(window.PROD&&!full&&!$("app").checked){pr.feats.push("Pronto il "+shipReady().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}))}}
-{const st={vFull:$("vFull").checked,matN:m?m.n:"",app:$("app").checked,N,ext:$("ext").checked};tidyClient(st,L,dd.products[0]);if(dd.products[0].one)dd.perCopy=""}
+{const st={vFull:$("vFull").checked,matN:m?m.n:"",solid:sol?solidName():"",app:$("app").checked,N,ext:$("ext").checked};tidyClient(st,L,dd.products[0]);if(dd.products[0].one)dd.perCopy=""}
 DOCMODE=null;window.DOCDATA=dd;renderDocHtml(dd)}
 let DOCMODE=null,DOCPF=false;
 function docText(d){return ["PREVENTIVO WRAPPO · "+d.date+(d.num?" · n. "+d.num:""),"Cliente: "+(d.client||"-"),"Veicolo/oggetto: "+(d.model||"-"),""].concat(d.lines.map(x=>x[2]==="h"?"\n"+x[0]+(x[3]?" — "+x[3]:""):"- "+x[0]+(x[1]?" ("+x[1]+")":""))).concat(["","Prezzo: "+d.price+(d.bollo?" + marca da bollo "+d.bollo+" = totale "+d.total:""),"Importi senza IVA (regime forfettario). Valido 30 giorni."]).concat(d.tiers&&d.tiers.length>1?["","Quantità consigliate:"].concat(d.tiers.map(t=>"- "+qn(t.q)+" copie: "+eur(t.price)+" ("+eurC(t.per)+" a copia)"+(t.rec?" ★ consigliato":""))):[]).join("\n")}
@@ -629,12 +665,17 @@ $("mod").addEventListener("blur",()=>setTimeout(()=>{$("vList").style.display="n
 $("mod").addEventListener("keydown",e=>{const l=$("vList"),it=[...l.children];if(l.style.display!=="block"||!it.length)return;
 if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();vSel=(vSel+(e.key==="ArrowDown"?1:-1)+it.length)%it.length;it.forEach((x,i)=>x.classList.toggle("on",i===vSel))}
 else if(e.key==="Enter"&&vSel>=0){e.preventDefault();vPick(vMatches()[vSel])}else if(e.key==="Escape"){l.style.display="none"}});
-$("vFull").addEventListener("change",()=>{$("vBox").classList.toggle("hide",!$("vFull").checked);if($("vFull").checked){const v=findVeh($("mod").value);if(v)$("appCx").value=v.t==="v"?"1":"2";$("appArea").dataset.m=""}calc()});
+$("vFull").addEventListener("change",()=>{
+if($("vFull").checked&&!window.PXHOLD)$("sg").checked=false;
+/* acceso a mano: passa alla pellicola wrap, se c'è (un preventivo riaperto tiene il suo materiale) */
+if($("vFull").checked&&!window.PXHOLD&&!/wrap/i.test(mName("mat"))){const i=D.mats.findIndex(m=>m.t==="p"&&/wrap/i.test(m.n));if(i>=0){$("mat").value=String(i);$("whiteM").value="";$("eco").checked=false}}
+if($("vFull").checked){const v=findVeh($("mod").value);if(v)$("appCx").value=v.t==="v"?"1":"2";$("appArea").dataset.m=""}calc()});
 $("vMan").addEventListener("input",calc);
 
 /* ===== Archivio preventivi ===== */
-const SNAP=["cli","mod","W","H","N","gap","dpi","cut","lock","sg","sgMount","sgCut","sgInst","gfx","gfxH","gfxFix","app","appArea","appCx","appDis","appKm","appStrip","appBad","err","errM","errL","vFull","vMan","shipC","shipL","compCat","pxCli","pxDisc","priceOv","pxLvl","tierShow","tierQ","pxShow","shipInfo","ext","extFmt","extSup","extCost","extShip","extMk","extPaper","extDays","shipDate","shipDateM","cutType","eco","oc"];
-const PXDEF={cutType:"mezzo",eco:false,oc:false,compCat:"",pxCli:"p",pxDisc:"10",priceOv:"",pxLvl:"",pxShow:true,tierShow:true,tierQ:"",shipInfo:"",ext:false,extFmt:"8.5x5.5",extSup:"Pixartprinting",extCost:"",extShip:"0",extMk:"30",extPaper:"",extDays:"2",shipDate:"",shipDateM:""};
+const SNAP=["cli","mod","W","H","N","gap","dpi","cut","lock","sg","sgMount","sgCut","sgInst","gfx","gfxH","gfxFix","app","appArea","appCx","appDis","appKm","appStrip","appBad","err","errM","errL","vFull","vMan","shipC","shipL","compCat","pxCli","pxDisc","priceOv","pxLvl","tierShow","tierQ","pxShow","shipInfo","ext","extFmt","extSup","extCost","extShip","extMk","extPaper","extDays","shipDate","shipDateM","cutType","eco","oc","vKind","cName","cFin","cCode","cPrice","white","whiteM"];
+/* whiteM "1" = scelto a mano: i preventivi salvati prima del bianco restano senza bianco, al loro prezzo */
+const PXDEF={vKind:"print",cName:"",cFin:"Lucido",cCode:"",cPrice:"",white:false,whiteM:"1",cutType:"mezzo",eco:false,oc:false,compCat:"",pxCli:"p",pxDisc:"10",priceOv:"",pxLvl:"",pxShow:true,tierShow:true,tierQ:"",shipInfo:"",ext:false,extFmt:"8.5x5.5",extSup:"Pixartprinting",extCost:"",extShip:"0",extMk:"30",extPaper:"",extDays:"2",shipDate:"",shipDateM:""};
 let Q;try{Q=JSON.parse(localStorage.getItem("prev_q1"))}catch(e){Q=null}
 if(!Q||!Array.isArray(Q.items))Q={counter:{},items:[]};
 /* sito 3.4: la proforma online era in it.pfOn → ora come nel PC in it.pf (così «Proforma» riusa lo stesso numero) */
@@ -658,7 +699,7 @@ Object.assign(it,{updated:now.toISOString(),client:$("cli").value.trim(),model:$
 CURQ=it;saveQ();renderArchive();setHint("Salvato come n. "+it.num);return true}
 function setHint(t){["saveHint","dHint"].forEach(i=>{if($(i))$(i).textContent=t})}
 $("saveQ").onclick=saveQuote;
-$("newQ").onclick=()=>{CURQ=null;$("cli").value="";$("mod").value="";$("shipC").value="";$("shipL").value="";Object.keys(PXDEF).filter(k=>k!=="cutType"&&k!=="eco"&&k!=="oc").forEach(k=>{const e=$(k);if(e.type==="checkbox")e.checked=!!PXDEF[k];else e.value=PXDEF[k]});window.VSAVE=null;window.VLAST=null;$("vFull").checked=false;$("vBox").classList.add("hide");calc();setHint("Nuovo preventivo: i dati cliente sono stati svuotati.")};
+$("newQ").onclick=()=>{CURQ=null;$("cli").value="";$("mod").value="";$("shipC").value="";$("shipL").value="";Object.keys(PXDEF).filter(k=>k!=="cutType"&&k!=="eco"&&k!=="oc").forEach(k=>{const e=$(k);if(e.type==="checkbox")e.checked=!!PXDEF[k];else e.value=PXDEF[k]});$("whiteM").value="";window.VSAVE=null;window.VLAST=null;$("vFull").checked=false;calc();setHint("Nuovo preventivo: i dati cliente sono stati svuotati.")};
 $("dSave").onclick=()=>{if(DOCMODE){setHint("Questo documento \u00e8 gi\u00e0 in archivio.");return}if(saveQuote())buildDoc()};
 const SELQ=new Set();
 let SHIPOPEN=null;
@@ -706,7 +747,7 @@ const b1=document.createElement("button");b1.className="btn";b1.textContent="Apr
 const b2=document.createElement("button");b2.className="btn";b2.textContent="Elimina";b2.style.marginLeft="6px";let armed=false;
 b2.onclick=()=>{if(!armed){armed=true;b2.textContent="Sicuro?";setTimeout(()=>{armed=false;b2.textContent="Elimina"},3000)}else{if(x.kind==="combo")Q.items.forEach(y=>{if(y.merged===x.num)delete y.merged});Q.items=Q.items.filter(y=>y.id!==x.id);SELQ.delete(x.id);if(CURQ&&CURQ.id===x.id)CURQ=null;saveQ();renderArchive()}};
 const b3=document.createElement("button");b3.className="btn";b3.textContent=x.pf?"Proforma":"Crea proforma";b3.style.marginLeft="6px";b3.onclick=()=>makeProforma(x);ac.appendChild(b1);if(!IS_PC){[["Invia al PC","Apre WRAPPO per PC con i dati di questo preventivo (WRAPPO deve essere aperto)",()=>sendToPc(x)],["Scarica per proforma","File da importare in WRAPPO per PC (Proforma → «Importa preventivo (file)»)",()=>downloadPf(x)]].forEach(z=>{const b=document.createElement("button");b.className="btn";b.textContent=z[0];b.title=z[1];b.style.marginLeft="6px";b.onclick=z[2];ac.appendChild(b)})}
-if(x.kind!=="combo"&&x.state&&!x.state.ext){const b4=document.createElement("button");b4.className="btn"+(VAROPEN===x.id?" p":"");b4.textContent="Materiale e protezione";b4.style.marginLeft="6px";b4.title="Cambia materiale e laminazione / Overcoat senza rifare il preventivo";b4.onclick=()=>toggleVariants(x);ac.appendChild(b4)}
+if(x.kind!=="combo"&&x.state&&!x.state.ext&&!(x.state.vFull&&x.state.vKind==="solid")){const b4=document.createElement("button");b4.className="btn"+(VAROPEN===x.id?" p":"");b4.textContent="Materiale e protezione";b4.style.marginLeft="6px";b4.title="Cambia materiale e laminazione / Overcoat senza rifare il preventivo";b4.onclick=()=>toggleVariants(x);ac.appendChild(b4)}
 if(x.kind==="combo"){const b6=document.createElement("button");b6.className="btn"+(SHIPOPEN===x.id?" p":"");b6.textContent="Spedizione";b6.style.marginLeft="6px";b6.title="Una sola spedizione per tutto l'ordine";b6.onclick=()=>{SHIPOPEN=SHIPOPEN===x.id?null:x.id;VAROPEN=null;renderArchive()};ac.appendChild(b6)}
 if(x.status==="Accettato"){const b5=document.createElement("button");b5.className="btn p";b5.textContent="Ordine di lavoro";b5.style.marginLeft="6px";b5.title="PDF per te: materiale da ordinare, lavorazioni, spedizione e consegna";b5.onclick=()=>printOrder(x);ac.appendChild(b5)}
 ac.appendChild(b3);ac.appendChild(b2);r.appendChild(ac);t.appendChild(r);
@@ -714,10 +755,10 @@ if(SHIPOPEN===x.id&&x.kind==="combo"){const vr=document.createElement("tr"),vc=d
 if(VAROPEN===x.id){const vr=document.createElement("tr"),vc=document.createElement("td");vc.colSpan=8;vc.className="qvarcell";vr.appendChild(vc);t.appendChild(vr);renderVariants(x,vc)}})}
 /* ===== Archivio: stesso lavoro con altro materiale e altra protezione (laminazione / Overcoat / nessuna) ===== */
 let VAROPEN=null,VARGRID=null;const VARSEL=new Set();
-function varLabel(s){return (s.matN||"materiale ?")+" · "+(s.oc?"Overcoat":s.lamN?s.lamN:"senza protezione")}
+function varLabel(s){return s.vFull&&s.vKind==="solid"?"Tinta unita · "+solidOf(s):(s.matN||"materiale ?")+" · "+(s.oc?"Overcoat":s.lamN?s.lamN:"senza protezione")}
 function varProts(){return [{k:"",n:"Senza protezione"}].concat(D.mats.filter(m=>m.t==="l").map(m=>({k:"l:"+m.n,n:m.n}))).concat([{k:"oc",n:"Overcoat (senza pellicola)"}])}
 const protOf=s=>s.oc?"oc":(s.lamN&&D.mats.some(m=>m.t==="l"&&m.n===s.lamN)?"l:"+s.lamN:"");
-function varState(s,matN,prot){const v=JSON.parse(JSON.stringify(s));v.matN=matN;v.eco=isPaper({n:matN});v.oc=prot==="oc";v.lamN=prot.indexOf("l:")===0?prot.slice(2):"";return v}
+function varState(s,matN,prot){const v=JSON.parse(JSON.stringify(s));if(matN!==s.matN)v.whiteM="";v.matN=matN;v.eco=isPaper({n:matN});v.oc=prot==="oc";v.lamN=prot.indexOf("l:")===0?prot.slice(2):"";return v}
 /* esegue fn con il preventivo aperto messo da parte e poi lo rimette com'era */
 function withEditor(fn){const keep=snapshot(),cq=CURQ,th=window.FILETHUMB,hf=hasFile;try{return fn()}finally{CURQ=cq;window.FILETHUMB=th;hasFile=hf;restore(keep)}}
 /* prezzo (spedizione compresa) di una variante; con prezzo a mano segue la stessa proporzione */
@@ -1006,7 +1047,7 @@ $("pxShow").addEventListener("change",()=>pxShowStatus());
 window.pxLevels=function(c){if(!c||!(c.calc>0))return null;
   const o=window.PXC;window.PXC=c;let r=null;try{r=compResultFor(c)}finally{window.PXC=o}
   const on=r&&r.pr&&!r.pr.bad&&!r.pr.out?r.online:null,top=on?on*(1-r.disc/100):0,r2=x=>Math.round(x*100)/100;let L;
-  if(top>c.calc*1.05)L=[c.calc,top,on*1.15];
+  if(top>c.calc*1.05)L=[c.calc,top+(c.wx||0),on*1.15+(c.wx||0)];
   else{const floor=Math.max(c.cost/(1-c.taxR),+D.s.minimum||0,c.calc*.9);L=floor>c.calc*.97?[c.calc,c.calc*1.1,c.calc*1.2]:[floor,c.calc,c.calc*1.15];if(on)L[2]=Math.max(L[2],on*1.15)}
   return {online:on,n:on?r.pr.n:0,lo:r2(L[0]),md:r2(L[1]),hi:r2(L[2])}};
 /* prezzo scelto: se hai premuto un colore e poi cambi misure, copie o materiale, il prezzo segue il colore */
@@ -1026,7 +1067,7 @@ window.pxUpdate=function(){
   const vs=p=>{if(!L.online)return"";const d=(p-L.online)/L.online*100;return Math.abs(d)<1?"come l'online":num(Math.abs(d),0)+"% "+(d<0?"sotto":"sopra")+" l'online"};
   out.innerHTML="<div class='sem'>"+keys.map((k,i)=>"<button type='button' class='"+k+(act===k?" on":"")+"' data-l='"+k+"' aria-pressed='"+(act===k)+"'><small>"+["Basso","Medio","Alto"][i]+(act===k?"<i>✓<em> in uso</em></i>":"")+"</small><b>"+eur(L[k])+"</b><span>Guadagni "+eur(L[k]-c.cost-L[k]*c.taxR)+"</span>"+(L.online?"<span>"+vs(L[k])+"</span>":"")+"</button>").join("")+"</div>"+
     (act?"":"<div class='pxline'><span>Ora usi un prezzo diverso: <b>"+eur(now)+"</b></span><button class='btn' id='pxReset' type='button'>Torna ai consigliati</button></div>")+
-    "<div class='pxline mu'>"+(L.online?"Online il cliente pagherebbe "+(L.n<3?"circa ":"")+eur(L.online):"Nessun prezzo online per questo lavoro: i tre prezzi partono dai tuoi costi.")+"</div>";
+    "<div class='pxline mu'>"+(L.online?"Online il cliente pagherebbe "+(L.n<3?"circa ":"")+eur(L.online)+(c.wx>0?" su vinile bianco, senza inchiostro bianco. Il sovrapprezzo è già nei tre prezzi.":""):"Nessun prezzo online per questo lavoro: i tre prezzi partono dai tuoi costi.")+"</div>";
   out.querySelectorAll("button[data-l]").forEach(b=>b.onclick=()=>pxPick(b.dataset.l));
   if($("pxReset"))$("pxReset").onclick=()=>{$("pxLvl").value="";$("priceOv").value="";calc()};
   pxShowStatus();
@@ -1179,7 +1220,7 @@ window.renderPacklink=function(offers,dest){
   const nAll=all.filter(o=>PL.pick==="any"||(PL.pick==="home"?!o.dropoff:o.dropoff)).length;
   const btn=(grp,val,txt)=>"<button type='button' data-g='"+grp+"' data-v='"+val+"' class='"+(PL[grp]===val?"on":"")+"'>"+txt+"</button>";
   let h="<div class='card'><h2>Prezzi reali Packlink PRO</h2><div class='mu'>Prezzi del tuo account Packlink, IVA inclusa: in regime forfettario è il tuo costo reale. Ogni corriere ha più servizi: <b>Home2Home</b> = ritiro a domicilio, <b>Shop2Home / Access Point</b> = porti tu il pacco al punto di ritiro.</div>"+
-    (P&&shipManual()?"<div class='plprod'>Data di spedizione scelta da te: <b>"+dShort(ready)+"</b> (la cambi nel Preventivo, sezione 8). Le date di consegna qui sotto partono da lì.</div>":P?"<div class='plprod'>"+(P.ext?"Biglietti: "+P.sup+" giorni lavorativi dal fornitore a te + "+(P.days-P.sup)+" per prepararli":"Lavorazione del preventivo attuale: <b>"+P.days+" giorni lavorativi</b> (≈ "+num(P.h,1)+" h di laboratorio)")+" → pronto per la spedizione <b>"+dShort(ready)+"</b>. Le date di consegna qui sotto lo tengono già in conto.</div>":"")+
+    (P&&shipManual()?"<div class='plprod'>Data di spedizione scelta da te: <b>"+dShort(ready)+"</b> (la cambi nel Preventivo, riquadro Spedizione). Le date di consegna qui sotto partono da lì.</div>":P?"<div class='plprod'>"+(P.ext?"Biglietti: "+P.sup+" giorni lavorativi dal fornitore a te + "+(P.days-P.sup)+" per prepararli":"Lavorazione del preventivo attuale: <b>"+P.days+" giorni lavorativi</b> (≈ "+num(P.h,1)+" h di laboratorio)")+" → pronto per la spedizione <b>"+dShort(ready)+"</b>. Le date di consegna qui sotto lo tengono già in conto.</div>":"")+
     "<div class='plbar'>"+btn("show","best","Migliore per corriere ("+nCar+")")+btn("show","all","Tutte le offerte ("+nAll+")")+
     "<span style='width:10px'></span>"+btn("pick","any","Ritiro o punto")+btn("pick","home","Ritiro a domicilio")+btn("pick","shop","Porto al punto")+"</div></div>";
   $("sOut").classList.toggle("hide",PL.est!=="yes");
@@ -1216,7 +1257,7 @@ $("sLiveBtn").onclick=async()=>{
   if(!getKey()){hint.textContent="Inserisci prima la chiave API Packlink in Impostazioni → Packlink PRO.";return}
   const cap=($("sCap").value||"").trim();
   if(!/^\d{5}$/.test(cap)){hint.textContent="Inserisci il CAP del cliente (5 cifre).";$("sCap").focus();return}
-  if($("sType").value==="pallet"){hint.textContent="Per i pallet Packlink non è collegato: chiedi un preventivo al corriere e inserisci l'importo nel preventivo (punto 8).";return}
+  if($("sType").value==="pallet"){hint.textContent="Per i pallet Packlink non è collegato: chiedi un preventivo al corriere e inserisci l'importo nel preventivo, riquadro Spedizione.";return}
   const N=Math.max(1,Math.floor(+$("sN").value)||1),p={l:+$("sL").value||0,w:+$("sW").value||0,h:+$("sH").value||0,kg:+$("sKg").value||0};
   if(!(p.l>0&&p.w>0&&p.h>0&&p.kg>0)){hint.textContent="Inserisci misure e peso del collo.";return}
   hint.textContent="Chiedo i prezzi a Packlink…";box.innerHTML="";
@@ -1286,7 +1327,7 @@ const r=rm(it),mi=D.mats.findIndex(m=>m.n===r.mat&&m.t==="p");if(mi<0)return nul
 const li=r.lam?D.mats.findIndex(m=>m.n===r.lam&&m.t==="l"):-1;
 const sm=D.s.margin,smin=D.s.minimum;let out=null;
 try{D.s.margin=mk;D.s.minimum=0;window.VSAVE=null;window.VLAST=null;
-["gfx","sg","app","vFull","ext","eco","oc"].forEach(i=>{if($(i))$(i).checked=false});["priceOv","shipC","shipInfo"].forEach(i=>{if($(i))$(i).value=""});$("cut").checked=!!it.cut;
+["gfx","sg","app","vFull","ext","eco","oc"].forEach(i=>{if($(i))$(i).checked=false});["priceOv","shipC","shipInfo","whiteM"].forEach(i=>{if($(i))$(i).value=""});$("cut").checked=!!it.cut;
 $("mat").value=String(mi);$("lam").value=li>=0?String(li):"";
 $("W").value=100;$("H").value=Math.round(area*100);$("N").value=1;calc();
 if(LAST&&isFinite(LAST.price))out=LAST.price/area}catch(e){out=null}

@@ -84,6 +84,30 @@ with sync_playwright() as p:
     pg.fill("#vMan", "30"); check("m2 manuali", num(pg.inner_text("#price")) > 0)
     pg.uncheck("#vFull"); pg.wait_for_timeout(100)
     check("misure ripristinate", (pg.input_value("#W"), pg.input_value("#N")) == ("50", "10"))
+    # 4b prima parte a interruttori: inchiostro bianco e wrap in tinta unita
+    r = pg.evaluate("""()=>{const s0=snapshot(),o={};D.mats.push({n:'Trasparente monomerico',t:'p',w:137,l:25,p:108});fillSel();
+      const ti=String(D.mats.length-1),pick=i=>{$('mat').value=i;$('mat').dispatchEvent(new Event('input'))};
+      o.v=[$('white').checked,LAST.price];pick(ti);o.t=[$('white').checked,LAST.price,WHITEX,$('whiteHint').textContent,$('res').innerText.includes('Inchiostro bianco'),JOB.white];
+      const L=pxLevels(PXC);o.lv=[L.lo,L.md,L.hi,PXC.calc];buildDoc();o.doc=DOCDATA.products[0].feats.join('|');
+      $('white').click();o.off=[$('white').checked,LAST.price,$('whiteHint').textContent];
+      const old=snapshot();delete old.white;delete old.whiteM;delete old.vKind;restore(old);o.old=[$('white').checked,LAST.price];
+      pick('1');pick(ti);o.again=$('white').checked;
+      $('mod').value='Jeep Wrangler';$('vFull').checked=true;$('vFull').dispatchEvent(new Event('change'));o.wrapMat=mName('mat');o.pr=LAST.price;
+      $('lam').value='2';$('cut').checked=true;document.querySelector(".vk [data-k=solid]").click();document.querySelector("#vSw [title=Blu]").click();$('cFin').value='Opaco';$('cCode').value='X1';$('cPrice').value=20;calc();
+      o.so=[JOB.solid,JOB.printH,JOB.ink,JOB.lam,JOB.cut,JOB.lenM,$('res').innerText.includes('Stampante')];o.hid=['file','mat','W','tierOut'].map(i=>$(i).offsetParent===null);
+      o.p20=LAST.price;$('cPrice').value=40;calc();o.p40=LAST.price;buildDoc();o.sd=[DOCDATA.products[0].sub,DOCDATA.products[0].feats[0]];
+      const ss=snapshot();restore(s0);o.mid=[isSolid(),LAST.price];restore(ss);o.back=[isSolid(),$('cName').value,LAST.price];
+      restore(s0);D.mats.pop();fillSel();restore(s0);o.end=LAST.price;return o}""")
+    check("bianco: si accende da solo sul trasparente, non sul vinile", r["v"][0] is False and r["t"][0] is True and r["t"][4] and r["t"][5], r)
+    check("bianco: sovrapprezzo mostrato = differenza di prezzo", r["t"][2] > 1 and abs(r["t"][1] - r["off"][1] - r["t"][2]) < 0.01 and "Sovrapprezzo" in r["t"][3] and "serve" in r["off"][2], (r["t"], r["off"]))
+    check("bianco: prezzi consigliati e documento", abs(r["lv"][0] - r["lv"][3]) < .011 or abs(r["lv"][1] - r["lv"][3]) < .011, r["lv"]); check("bianco: riga per il cliente", "Inchiostro bianco" in r["doc"], r["doc"])
+    check("bianco: i preventivi vecchi restano al loro prezzo", r["old"][0] is False and abs(r["old"][1] - r["off"][1]) < .001 and r["again"] is True, (r["old"], r["off"]))
+    check("wrap completo: passa alla pellicola wrap", "wrap" in r["wrapMat"].lower(), r["wrapMat"])
+    check("tinta unita: niente stampa, inchiostro, laminato e taglio", r["so"][0] == "Blu opaco · X1" and r["so"][1] == 0 and r["so"][2] == 0 and r["so"][3] == "" and r["so"][4] is False and abs(r["so"][5] * 1.52 - 28) < .1 and r["so"][6] is False, r["so"])
+    check("tinta unita: nasconde file, misure, materiale e quantità", all(r["hid"]), r["hid"])
+    check("tinta unita: il prezzo della pellicola conta", r["p40"] - r["p20"] > 20 * 18, (r["p20"], r["p40"]))
+    check("tinta unita: documento per il cliente", r["sd"] == ["Wrap integrale · tinta unita", "Pellicola colorata: Blu opaco · X1"], r["sd"])
+    check("tinta unita: salvata e riaperta uguale", r["mid"][0] is False and r["back"][0] is True and r["back"][1] == "Blu" and abs(r["back"][2] - r["p40"]) < .001 and abs(r["end"] - r["v"][1]) < .001, (r["mid"], r["back"], r["end"]))
     # 5 posa, cartellonistica, grafica, errori
     base = num(pg.inner_text("#price"))
     pg.check("#app"); a = num(pg.inner_text("#price")); check("posa aumenta il prezzo", a > base)
@@ -202,7 +226,7 @@ with sync_playwright() as p:
     # impostazioni tariffe e aggiornamenti
     pg.click("#t3"); pg.wait_for_timeout(100)
     check("tariffe spedizioni in impostazioni", pg.locator("#shT tr").count() == 8, pg.locator("#shT tr").count())
-    check("versione mostrata", "4.3.1" in pg.inner_text("#verTxt"))
+    check("versione mostrata", "4.4.0" in pg.inner_text("#verTxt"))
     check("sincronizzazione: sezione presente e non collegata", "Sincronizzazione PC e link" in pg.inner_text("#set") and pg.evaluate("!syncState().rt") and pg.locator("#syLogin").count() == 1)
     pg.click("#verBtn"); pg.wait_for_timeout(100)
     check("controllo aggiornamenti versione PC", "sostituisci" in pg.inner_text("#verHint"))

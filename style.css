@@ -51,6 +51,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 @media(min-width:960px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.sticky{position:sticky;top:16px;align-self:start}}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:var(--sh);margin-bottom:18px}
 .card h2{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;margin:0 0 14px}
+#p1{counter-reset:passo}.n{counter-increment:passo}.n::before{content:counter(passo)}
 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--hero);color:var(--neon);font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 label{display:block;font-size:12px;font-weight:600;color:var(--mu)}
@@ -64,9 +65,9 @@ input:focus,select:focus{outline:2px solid var(--neon);outline-offset:0}
 .chip{display:inline-block;margin-top:10px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--soft)}
 .chip.ok{background:var(--hero);color:var(--neon)}.chip.warn{background:#fff1c9;color:#6b4b00}
 .sw{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-weight:600;font-size:14px;color:var(--tx)}
-.sw input{appearance:none;width:44px;height:26px;border-radius:99px;background:var(--bd);position:relative;cursor:pointer;margin:0;border:0;padding:0}
-.sw input:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
-.sw input:checked{background:var(--hero)}.sw input:checked:after{left:21px;background:var(--neon)}
+:is(.sw,.tg) input{appearance:none;width:44px;height:26px;border-radius:99px;background:var(--bd);position:relative;cursor:pointer;margin:0;border:0;padding:0}
+:is(.sw,.tg) input:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+:is(.sw,.tg) input:checked{background:var(--hero)}:is(.sw,.tg) input:checked:after{left:21px;background:var(--neon)}
 .hero{background:var(--hero);color:#fff;border-radius:22px;padding:22px;margin-bottom:18px;box-shadow:var(--sh)}
 .hero small{color:#aab29e;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
 .price{font-size:44px;font-weight:800;letter-spacing:-.03em;color:var(--neon);line-height:1.1;margin:4px 0}
@@ -86,6 +87,30 @@ td.r,th.r{text-align:right;white-space:nowrap}
 tr.sec td{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);border-bottom:0;padding-top:16px}
 tr.tot td{font-weight:800;font-size:16px;border-bottom:0}
 td .mu{display:block;font-size:12px}
+/* prima parte: interruttori del lavoro */
+body.fullmode .nofull,body.solidmode .nosolid{display:none!important}
+.tgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+body.fullmode:not(.solidmode) .tgs{grid-template-columns:1fr 1fr}
+.tg{display:grid;grid-template-columns:1fr auto;gap:10px 8px;align-items:center;align-content:start;padding:12px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);cursor:pointer;color:var(--tx);transition:background .15s,border-color .15s}
+.tg:hover{border-color:var(--mu)}
+.tg:has(input:checked){background:var(--soft);border-color:var(--tx)}
+.tg:has(input:focus-visible){outline:3px solid var(--tx);outline-offset:2px}
+.tgi{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--tx)}
+.tg:has(input:checked) .tgi{background:var(--hero);color:var(--neon)}
+.tg input{grid-column:2;grid-row:1}.tgt{grid-column:1/-1;display:flex;flex-direction:column;min-width:0}.tgt b{font-size:14.5px;line-height:1.25}.tgt small{font-size:12px;line-height:1.35;color:var(--mu);font-weight:500;margin-top:2px}
+.vbox{margin-top:12px;padding:14px;border-radius:16px;background:var(--soft)}.vbox.hide{display:none}
+.vq{font-weight:700;font-size:14px;margin-bottom:10px}
+.vk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vk button{font:inherit;text-align:left;color:var(--tx);background:var(--card);border:2px solid transparent;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px;cursor:pointer}
+.vk button[aria-pressed=true]{border-color:var(--tx)}.vk button:focus-visible{outline:3px solid var(--tx);outline-offset:2px}
+.vk span{display:flex;flex-direction:column}.vk b{font-size:14.5px}.vk small{font-size:12px;color:var(--mu)}
+.fan,.prn{display:flex;height:54px;border-radius:9px;overflow:hidden}.fan u{flex:1}.fan u:nth-child(1){background:#17181a}.fan u:nth-child(2){background:#c3202b}.fan u:nth-child(3){background:#1c4fa8}.fan u:nth-child(4){background:#f2c21b}.fan u:nth-child(5){background:#1f7a46}
+.prn{background:radial-gradient(circle at 78% 20%,#b4ff2e 0 22%,transparent 23%),radial-gradient(circle at 22% 95%,#ff5a36 0 34%,transparent 35%),linear-gradient(115deg,#12324f 0 48%,#1c74b8 48% 62%,#f4f4ef 62%)}
+.sws{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 12px}
+.sws button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.22);padding:0;cursor:pointer}
+.sws button[aria-pressed=true]{box-shadow:0 0 0 2px var(--soft),0 0 0 4.5px var(--tx)}.sws button:focus-visible{outline:3px solid var(--tx);outline-offset:4px}
+.vinfo{margin-top:12px;font-size:13px;line-height:1.5;color:var(--mu)}.vinfo.need{color:var(--tx);font-weight:700}
+@media(max-width:560px){.tgs{grid-template-columns:1fr 1fr;gap:8px}}
 /* prezzo consigliato a semaforo */
 .sem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;container-type:inline-size}
 .sem button{font:inherit;text-align:left;border:0;border-radius:16px;padding:14px 14px 12px;min-height:132px;display:flex;flex-direction:column;gap:2px;cursor:pointer;color:#fff;outline-offset:3px;transition:transform .12s}

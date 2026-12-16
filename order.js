@@ -21,7 +21,7 @@ function jobBlocks(pi){const {it,J}=pi,b=[],tips=[];
   const p0=it.products&&it.products[0];
   const title=(it.model||(p0&&p0.title)||"Lavoro")+" · preventivo n. "+it.num;
   if(!J)return {title,sub:"",thumb:null,blocks:[{h:"Attenzione",items:[{t:"Non riesco a ricalcolare questo preventivo: aprilo dall'Archivio e controllalo a mano.",warn:true}]}],tips};
-  const sub=J.ext?qn(J.N)+" biglietti da visita "+num(J.W,1)+" × "+num(J.H,1)+" cm":J.full?"Wrap integrale"+(it.model?" "+it.model:"")+" · circa "+num(J.film,0)+" m² di pellicola":qn(J.N)+" "+(J.N===1?"copia":"copie")+" da "+num(J.W,1)+" × "+num(J.H,1)+" cm";
+  const sub=J.ext?qn(J.N)+" biglietti da visita "+num(J.W,1)+" × "+num(J.H,1)+" cm":J.full?"Wrap integrale"+(J.solid?" in tinta unita":"")+(it.model?" "+it.model:"")+" · circa "+num(J.film,0)+" m² di pellicola":qn(J.N)+" "+(J.N===1?"copia":"copie")+" da "+num(J.W,1)+" × "+num(J.H,1)+" cm";
   if(J.ext){
     const arr=addWorkDays(new Date(),J.supDays);
     b.push({h:"Da ordinare",items:[
@@ -35,11 +35,13 @@ function jobBlocks(pi){const {it,J}=pi,b=[],tips=[];
     ord.push({t:J.mat+": servono "+num(J.lenM,1)+" m lineari (rotolo da "+num(J.matW,0)+" cm"+(J.rolls>1?", "+J.rolls+" rotoli da "+num(J.rollL,0)+" m":"")+"). Con il 10% di scorta per prove e ristampe: "+num(spare,1)+" m. Se in magazzino non bastano, ordinali.",bold:true});
     if(J.lam)ord.push({t:J.lam+": "+num(J.lenM,1)+" m lineari (con scorta "+num(spare,1)+" m).",bold:true});
     if(J.oc)ord.push({t:"Overcoat: circa "+num(J.ocMl,0)+" ml: controlla il livello prima di stampare."});
-    ord.push({t:"Inchiostro: circa "+num(J.ink,0)+" ml."});
+    if(!J.solid)ord.push({t:"Inchiostro: circa "+num(J.ink,0)+" ml"+(J.white?" + BIANCO circa "+num(J.whMl,0)+" ml: controlla il livello prima di stampare":"")+"."});
     if(J.sg&&J.sg.sheets)ord.push({t:(J.sg.sup||"Pannelli")+": "+J.sg.sheets+" lastre ("+J.sg.per+" pezzi per lastra).",bold:true});
     if(J.app)ord.push({t:"Per la posa ("+num(J.app.A,1)+" m²): racla con feltro, cutter, nastro da taglio, sgrassatore, alcol isopropilico, termosoffiatore."});
     b.push({h:"Materiale da ordinare / preparare",items:ord});
     const pr=[];
+    if(J.solid)b.push({h:"Pellicola colorata",items:[{t:"NIENTE STAMPA: il colore è quello della pellicola ("+J.solid+"). Fai confermare al cliente il colore sulla mazzetta prima di ordinare.",warn:true},{t:"Ordina tutta la pellicola dello stesso lotto, così il colore è uguale su tutti i pannelli."},{t:"Taglia i teli a misura del veicolo, sempre nello stesso verso."}]});
+    if(J.white)pr.push({t:"INCHIOSTRO BIANCO ATTIVO: il bianco va sotto la grafica (materiale trasparente o colorato). Controlla il livello nel file di stampa.",warn:true});
     pr.push(J.oc?{t:"OVERCOAT ATTIVO: attiva l'Overcoat nelle impostazioni di stampa (al posto della lamina).",warn:true}
       :J.lam?{t:"TOGLI L'OVERCOAT dalle impostazioni di stampa: il lavoro va laminato con "+J.lam+".",warn:true}
       :{t:"TOGLI L'OVERCOAT e non laminare: il cliente ha scelto il lavoro senza protezione.",warn:true});
@@ -47,7 +49,7 @@ function jobBlocks(pi){const {it,J}=pi,b=[],tips=[];
       "Disponi "+qn(J.N)+" "+(J.N===1?"copia":"copie")+": "+J.cols+" per fila × "+J.rows+(J.rows===1?" fila":" file")+(J.rot?" (file ruotato di 90°)":"")+". Lunghezza di stampa "+num(J.lenM,2)+" m, circa "+mins(J.printH)+" min."});
     if(J.lenM>J.maxLen)pr.push({t:"Supera "+num(J.maxLen,0)+" m: dividi in "+(J.prints||Math.ceil(J.lenM/J.maxLen))+" stampe.",warn:true});
     if(J.paper)pr.push({t:"Materiale in carta: usa il profilo di stampa per carta adesiva."});
-    b.push({h:"Stampa",items:pr});
+    if(!J.solid)b.push({h:"Stampa",items:pr});
     const fin=[];
     if(J.lam)fin.push({t:"Lamina con "+J.lam+": "+num(J.lenM,1)+" m, circa "+mins(J.lamH)+" min alla calandra."});
     if(J.cut&&!J.full)fin.push(J.cutFull?{t:"Taglio passante con il plotter (circa "+mins(J.cutH)+" min) e separazione dei "+J.N+" pezzi (circa "+mins(J.sepH)+" min)."}:{t:"Mezzotaglio con il plotter (circa "+mins(J.cutH)+" min): gli adesivi restano sul foglio."});
@@ -59,7 +61,7 @@ function jobBlocks(pi){const {it,J}=pi,b=[],tips=[];
       if(J.sg&&J.sg.inst)ap.push({t:"Installazione dei pannelli dal cliente: "+J.N+" pezzi, porta viti e fissaggi."});
       ap.push({t:"Fissa l'appuntamento con il cliente e chiedi di trovare la superficie pulita e asciutta."});
       b.push({h:"Posa / installazione",items:ap})}
-    tips.push("Prima di stampare controlla il file: risoluzione, abbondanze (2-3 mm) e colori.");
+    if(!J.solid)tips.push("Prima di stampare controlla il file: risoluzione, abbondanze (2-3 mm) e colori.");
     if(J.cut&&!J.full)tips.push("Aggiungi i crocini di registro, lascia almeno 3 mm tra un adesivo e l'altro e prova la pressione della lama su un pezzo.");
     if(J.lam)tips.push("Lascia asciugare e raffreddare bene la stampa prima di laminare, per evitare bolle e aloni.");
     if(J.paper&&!J.oc&&!J.lam)tips.push("La carta teme acqua e sole: se l'adesivo va all'esterno ricordalo al cliente.");
@@ -178,7 +180,7 @@ function orderHtml(x){
   h+=`<div class="psec">${jobs.length>1?"Lavori da eseguire":"Lavoro da eseguire"}</div>`;
   jobs.forEach((j,ji)=>{const J=parts[ji].J,tu=j.thumb&&j.thumb.url?j.thumb.url:"";
     const chips=[];if(J&&!J.ext){chips.push(`<span class="chip">${H(J.mat)}</span>`);
-      if(J.oc)chips.push(`<span class="chip g">${LEAFI}Overcoat</span>`);else if(J.lam)chips.push(`<span class="chip">${H(J.lam)}</span>`);else chips.push(`<span class="chip">senza protezione</span>`);
+      if(J.oc)chips.push(`<span class="chip g">${LEAFI}Overcoat</span>`);else if(J.lam)chips.push(`<span class="chip">${H(J.lam)}</span>`);else if(!J.solid)chips.push(`<span class="chip">senza protezione</span>`);if(J.white)chips.push(`<span class="chip r">inchiostro bianco</span>`);
       if(J.paper)chips.push(`<span class="chip g">${LEAFI}carta</span>`);if(J.cut&&!J.full)chips.push(`<span class="chip">${J.cutFull?"taglio passante":"mezzotaglio"}</span>`)}
     else if(J&&J.ext)chips.push(`<span class="chip">fornitore: ${H(J.sup)}</span>`);
     h+=`<div class="otile"><div class="ohead"><div class="pimg">${tu?`<img src="${tu}" alt="">`:H((j.title||"W").slice(0,2).toUpperCase())}</div><div><div class="ptitle">${H(j.title)}</div><div class="psub">${H(j.sub)}</div><div class="chips">${chips.join("")}</div></div>${jobs.length>1?`<div class="num">${ji+1}</div>`:""}</div>`;
