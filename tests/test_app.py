@@ -36,7 +36,7 @@ png(TMP / "a.png", 1500, 900, 150); png(TMP / "b.png", 1500, 900)
 (TMP / "d.pdf").write_bytes(b"%PDF-1.4\n3 0 obj<</Type/Page/MediaBox[0 0 842 595]>>endobj\n%%EOF")
 
 with sync_playwright() as p:
-    b = p.chromium.launch(); ctx = b.new_context(accept_downloads=True, viewport={"width": 1200, "height": 1000}); pg = ctx.new_page()
+    b = p.chromium.launch(); ctx = b.new_context(accept_downloads=True, viewport={"width": 1200, "height": 1000}); ctx.add_init_script("window.UI_ALL=true"); pg = ctx.new_page()
     pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text + " @ " + str((m.location or {}).get("url", ""))) if m.type == "error" else None)
     pg.goto(URL)
     nb = lambda s: s.replace("\u00a0", " ")
@@ -49,7 +49,7 @@ with sync_playwright() as p:
     pg.select_option("#mat", m00); pg.wait_for_timeout(500)
     check("disposizione sul rotolo sotto misure e copie", pg.evaluate("document.getElementById('cv').closest('.card').previousElementSibling.contains(document.getElementById('lock'))"))
     # 1 calcolo base
-    check("prezzo base 31,64 €", nb(pg.inner_text("#price")) == "31,64 €", pg.inner_text("#price"))
+    check("prezzo base 31,07 €", nb(pg.inner_text("#price")) == "31,07 €", pg.inner_text("#price"))
     check("forbice senza file", "Stima senza file" in pg.inner_text("#range"))
     # 2 lettura misure
     # PDF veri generati da Chromium (compressi): 40x100 cm e 4x4 cm, con grafica
@@ -73,7 +73,7 @@ with sync_playwright() as p:
     pg.fill("#W", "50"); pg.fill("#H", "30"); pg.fill("#N", "10")
     # 4 veicolo completo
     pg.fill("#mod", "ducato l2h2"); pg.press("#mod", "Escape"); pg.wait_for_timeout(100)
-    check("senza spunta nessun calcolo da veicolo", nb(pg.inner_text("#price")) == "31,64 €")
+    check("senza spunta nessun calcolo da veicolo", nb(pg.inner_text("#price")) == "31,07 €")
     pg.check("#vFull"); pg.wait_for_timeout(150)
     ducato = num(pg.inner_text("#price")); check("Ducato L2H2 usa 42 m2", abs(float(pg.input_value("#W")) * float(pg.input_value("#H")) / 10000 - 42) < 0.1)
     pg.fill("#mod", "Toyota Celica"); pg.press("#mod", "Escape"); pg.wait_for_timeout(150); celica = num(pg.inner_text("#price"))
@@ -108,6 +108,29 @@ with sync_playwright() as p:
     check("tinta unita: il prezzo della pellicola conta", r["p40"] - r["p20"] > 20 * 18, (r["p20"], r["p40"]))
     check("tinta unita: documento per il cliente", r["sd"] == ["Wrap integrale · tinta unita", "Pellicola colorata: Blu opaco · X1"], r["sd"])
     check("tinta unita: salvata e riaperta uguale", r["mid"][0] is False and r["back"][0] is True and r["back"][1] == "Blu" and abs(r["back"][2] - r["p40"]) < .001 and abs(r["end"] - r["v"][1]) < .001, (r["mid"], r["back"], r["end"]))
+    # 4c scelte a riquadri: ogni riquadro comanda la sua tendina
+    r = pg.evaluate("""()=>{const s0=snapshot(),o={},P=(id,v)=>document.querySelector('.picks[data-for='+id+'] .pick[data-v="'+v+'"]'),on=id=>[...document.querySelectorAll('.picks[data-for='+id+'] .pick[aria-pressed=true]')].map(b=>b.dataset.v);
+      o.n=['mat','lam','sup'].map(i=>[document.querySelectorAll('.picks[data-for='+i+'] .pick').length,$(i).options.length]);
+      P('mat',1).click();o.mat=[$('mat').value,on('mat')];o.p1=LAST.price;P('lam',2).click();o.lam=[$('lam').value,on('lam')];o.p2=LAST.price;
+      $('oc').click();o.oc=[$('oc').checked,on('lam')];P('lam','').click();o.no=[$('oc').checked,$('lam').value,on('lam'),LAST.price];
+      P('cutType','full').click();o.cut=[$('cutType').value,on('cutType')];
+      document.querySelector("#nChips [data-n='250']").click();o.q=[$('N').value,document.querySelector("#nChips [aria-pressed=true]").dataset.n];
+      window.UI_ALL=false;$('shipOn').checked=false;$('shipOn').dispatchEvent(new Event('change'));o.s0=$('shipBox').offsetParent===null;$('shipOn').click();o.s1=$('shipBox').offsetParent!==null;
+      $('shipC').value='9';calc();$('shipOn').click();o.s2=[$('shipC').value,$('shipBox').offsetParent===null];
+      $('gfx').checked=true;calc();document.querySelector('#gfxMode [data-g=f]').click();$('gfxFix').value='100';calc();o.g1=[$('gfxH').offsetParent===null,LAST.price];document.querySelector('#gfxMode [data-g=h]').click();o.g2=[$('gfxFix').value,$('gfxFix').offsetParent===null];
+      $('cut').checked=true;$('vFull').click();o.w=[$('cut').checked];$('vFull').click();o.w.push($('cut').checked);
+      $('vFull').click();$('sg').checked=true;$('app').checked=true;$('newQ').click();o.nq=['vFull','sg','gfx','app','cut'].map(i=>$(i).checked);
+      $('ext').click();o.x=[$('mod').value];$('ext').click();o.x.push($('mod').value);
+      window.UI_ALL=true;restore(s0);o.ink=[D.s.inkCost,D.s.whCost];return o}""")
+    check("riquadri: uno per ogni materiale, laminato e supporto", all(a == b and a > 0 for a, b in r["n"]), r["n"])
+    check("riquadri: materiale e laminato", r["mat"] == ["1", ["1"]] and r["lam"] == ["2", ["2"]] and r["p2"] > r["p1"], r)
+    check("riquadri: Overcoat e laminato si escludono", r["oc"] == [True, []] and r["no"][:3] == [False, "", [""]] and abs(r["no"][3] - r["p1"]) < .001, (r["oc"], r["no"]))
+    check("riquadri: tipo di taglio e quantità rapide", r["cut"] == ["full", ["full"]] and r["q"] == ["250", "250"], (r["cut"], r["q"]))
+    check("spedizione: si apre con l'interruttore, spenta si azzera", r["s0"] and r["s1"] and r["s2"] == ["", True], r)
+    check("grafica: a ore oppure prezzo fisso", r["g1"][0] and r["g2"] == ["", True], (r["g1"], r["g2"]))
+    check("wrap completo: il plotter si spegne e torna com'era", r["w"] == [False, True], r["w"])
+    check("nuovo preventivo: interruttori spenti, taglio come prima", r["nq"] == [False] * 4 + [True] and r["x"] == ["Biglietti da visita", ""], (r["nq"], r["x"]))
+    check("inchiostro: 140 € al litro", r["ink"] == [0.14, 0.14], r["ink"])
     # 5 posa, cartellonistica, grafica, errori
     base = num(pg.inner_text("#price"))
     pg.check("#app"); a = num(pg.inner_text("#price")); check("posa aumenta il prezzo", a > base)
@@ -226,7 +249,7 @@ with sync_playwright() as p:
     # impostazioni tariffe e aggiornamenti
     pg.click("#t3"); pg.wait_for_timeout(100)
     check("tariffe spedizioni in impostazioni", pg.locator("#shT tr").count() == 8, pg.locator("#shT tr").count())
-    check("versione mostrata", "4.4.0" in pg.inner_text("#verTxt"))
+    check("versione mostrata", "4.5.0" in pg.inner_text("#verTxt"))
     check("sincronizzazione: sezione presente e non collegata", "Sincronizzazione PC e link" in pg.inner_text("#set") and pg.evaluate("!syncState().rt") and pg.locator("#syLogin").count() == 1)
     pg.click("#verBtn"); pg.wait_for_timeout(100)
     check("controllo aggiornamenti versione PC", "sostituisci" in pg.inner_text("#verHint"))

@@ -64,13 +64,13 @@ def fake_cloud(route, request):
 
 with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(accept_downloads=True, viewport={"width": 1250, "height": 1000})
-    pg = ctx.new_page()
+    ctx.add_init_script("window.UI_ALL=true"); pg = ctx.new_page()
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "packlink" not in m.text.lower() and "401" not in m.text else None)
     pg.goto(URL); pg.wait_for_timeout(800)
     num = lambda s: float(s.replace(" ", " ").replace(".", "").replace(",", ".").replace("€", "").strip())
     pg.click("#t3"); pg.wait_for_timeout(150)
-    check("sito: versione 4.4.0", "4.4.0" in pg.inner_text("#verTxt"))
+    check("sito: versione 4.5.0", "4.5.0" in pg.inner_text("#verTxt"))
     check("sito: è riconosciuto come sito (non PC)", pg.evaluate("IS_PC") is False)
     check("sito: impostazione collegamento con WRAPPO per PC", "Collegamento con WRAPPO per PC" in pg.inner_text("#set"))
     tabs = pg.inner_text(".seg")

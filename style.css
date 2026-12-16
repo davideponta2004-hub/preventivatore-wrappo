@@ -98,6 +98,35 @@ body.fullmode:not(.solidmode) .tgs{grid-template-columns:1fr 1fr}
 .tgi{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--tx)}
 .tg:has(input:checked) .tgi{background:var(--hero);color:var(--neon)}
 .tg input{grid-column:2;grid-row:1}.tgt{grid-column:1/-1;display:flex;flex-direction:column;min-width:0}.tgt b{font-size:14.5px;line-height:1.25}.tgt small{font-size:12px;line-height:1.35;color:var(--mu);font-weight:500;margin-top:2px}
+/* riquadro-interruttore a tutta larghezza */
+.tg.w{grid-template-columns:40px 1fr auto;gap:12px;margin-top:14px}.tg.w input{grid-column:3}.tg.w .tgt{grid-column:2;grid-row:1}
+.card>h2+.tg.w,.pl+.tg.w{margin-top:0}
+.tgs.two,.picks.two{grid-template-columns:1fr 1fr}
+/* scelte a riquadri (comandano una tendina nascosta) */
+.vh{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;border:0!important;opacity:0;pointer-events:none}
+.pl{font-weight:700;font-size:14px;margin:18px 0 10px}.card>h2+.pl,.card>h2+.vh+.pl,.card>h2+.vh+.vh+.pl{margin-top:0}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#cutTypeL .picks{grid-template-columns:1fr 1fr;margin-top:10px}
+.pick{font:inherit;text-align:left;color:var(--tx);background:var(--card);border:1.5px solid var(--bd);border-radius:14px;padding:9px;cursor:pointer;display:flex;flex-direction:column;min-width:0;transition:background .15s,border-color .15s}
+.pick:hover{border-color:var(--mu)}.pick[aria-pressed=true]{border-color:var(--tx);background:var(--soft);box-shadow:inset 0 0 0 .5px var(--tx)}
+.pick:focus-visible{outline:3px solid var(--tx);outline-offset:2px}
+.pick b{font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}.pick small{font-size:12px;line-height:1.35;color:var(--mu);margin-top:2px}
+.pick i{display:grid;place-items:center;height:40px;border-radius:8px;margin-bottom:9px;background:var(--soft);color:var(--tx);overflow:hidden}
+.pick[aria-pressed=true] i.ico{background:var(--hero);color:var(--neon)}
+.pick i.white{background:linear-gradient(135deg,#fff 0 55%,#eceee8 55% 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pick i.wrap{background:linear-gradient(115deg,#12324f 0 40%,#1c74b8 40% 56%,#b4ff2e 56% 70%,#f4f4ef 70%)}
+.pick i.clear{background:conic-gradient(#d4d9cd 25%,#fff 0 50%,#d4d9cd 0 75%,#fff 0) 0 0/14px 14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.pick i.paper{background:repeating-linear-gradient(8deg,#eadfc6 0 3px,#e3d6b9 3px 5px)}
+.pick i.wall{background:radial-gradient(circle at 50% 50%,#7c9a78 0 3px,transparent 4px) 0 0/18px 18px,radial-gradient(circle at 50% 50%,#c98f6a 0 2px,transparent 3px) 9px 9px/18px 18px,#f2ebdc}
+.pick i.dark{background:linear-gradient(135deg,#2c2f33,#101113)}
+.pick i.gloss{background:linear-gradient(115deg,#8ea0a8 0 35%,#fff 42% 50%,#8ea0a8 58%)}.pick i.matte{background:#a3aba2}
+.pick i.none{background:none;border:1.5px dashed var(--bd)}
+.pick i.metal{background:linear-gradient(90deg,#b9bfc3,#eef1f2 30%,#a9b0b5 55%,#e3e7e9 80%,#b3babe)}.pick i.foam{background:linear-gradient(#fff 0 62%,#d8dcd2 62%)}
+.picks.chips{display:flex;flex-wrap:wrap;gap:8px}.picks.chips .pick{border-radius:999px;padding:7px 13px}.picks.chips .pick b{font-size:13px}
+.vbox .picks.chips{margin-bottom:14px}
+.qchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.qchips button{font:inherit;font-size:13px;font-weight:700;color:var(--tx);background:var(--card);border:1.5px solid var(--bd);border-radius:999px;padding:6px 13px;cursor:pointer}.qchips button[aria-pressed=true]{background:var(--hero);color:var(--neon);border-color:var(--hero)}.qchips button:focus-visible{outline:3px solid var(--tx);outline-offset:2px}
+.eco{border-radius:14px}
+details.more{margin-top:14px;border-top:1px solid var(--bd);padding-top:12px}details.more>summary::after{content:"▾";color:var(--mu)}details.more[open]>summary::after{content:"▴"}
+@media(max-width:560px){.picks{grid-template-columns:1fr 1fr}.picks.two{grid-template-columns:1fr 1fr}}
 .vbox{margin-top:12px;padding:14px;border-radius:16px;background:var(--soft)}.vbox.hide{display:none}
 .vq{font-weight:700;font-size:14px;margin-bottom:10px}
 .vk{display:grid;grid-template-columns:1fr 1fr;gap:10px}

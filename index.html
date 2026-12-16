@@ -36,16 +36,15 @@
 <div id="vBox" class="vbox hide noext"><div class="vq">Come lo vuoi?</div>
 <div class="vk"><button type="button" data-k="solid"><i class="fan" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></i><span><b>Tinta unita</b><small>Un colore della mazzetta</small></span></button>
 <button type="button" data-k="print"><i class="prn" aria-hidden="true"></i><span><b>Grafica stampata</b><small>Stampa su pellicola e laminato</small></span></button></div>
-<div id="vSolid" class="hide"><div class="sws" id="vSw"></div>
+<div id="vSolid" class="hide"><div class="sws" id="vSw"></div><select id="cFin" class="vh" tabindex="-1" aria-hidden="true"><option>Lucido</option><option>Satinato</option><option>Opaco</option><option>Metallizzato</option><option>Perlato</option><option>Cromato</option><option>Carbonio</option></select><div class="picks chips" data-for="cFin" role="group" aria-label="Finitura"></div>
 <div class="grid" style="grid-template-columns:1fr 1fr"><label>Colore<input type="text" id="cName" placeholder="scegli qui sopra o scrivilo"></label>
-<label>Finitura<select id="cFin"><option>Lucido</option><option>Satinato</option><option>Opaco</option><option>Metallizzato</option><option>Perlato</option><option>Cromato</option><option>Carbonio</option></select></label>
 <label>Codice della mazzetta<input type="text" id="cCode" placeholder="marca e codice"></label>
 <label>Prezzo pellicola (€ al metro)<input type="number" id="cPrice" min="0" step="0.01"></label></div></div>
 <div class="vinfo" id="vInfo"></div>
 <label id="vManL" class="hide" style="margin-top:8px">Metri quadri di pellicola (a mano)<input type="number" id="vMan" min="0" step="0.5" placeholder="es. 30"></label></div></div>
 <div class="card hide" id="extBox"><h2><span class="n"></span>Biglietti da visita</h2>
-<div class="grid" style="grid-template-columns:1fr 1fr">
-<label>Formato<select id="extFmt"><option value="8.5x5.5">8,5 × 5,5 cm (standard)</option><option value="9x5">9 × 5 cm</option><option value="8.5x5.4">8,5 × 5,4 cm (formato carta di credito)</option><option value="5.5x5.5">5,5 × 5,5 cm (quadrato)</option></select></label>
+<select id="extFmt" class="vh" tabindex="-1" aria-hidden="true"><option value="8.5x5.5">8,5 × 5,5 cm (standard)</option><option value="9x5">9 × 5 cm</option><option value="8.5x5.4">8,5 × 5,4 cm (formato carta di credito)</option><option value="5.5x5.5">5,5 × 5,5 cm (quadrato)</option></select><div class="pl">Formato</div><div class="picks chips" data-for="extFmt" role="group" aria-label="Formato"></div>
+<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:14px">
 <label>Fornitore<input type="text" id="extSup" value="Pixartprinting"></label>
 <label>Prezzo del fornitore, IVA inclusa (€)<input type="number" id="extCost" min="0" step="0.01" placeholder="dal listino"></label>
 <label>Spedizione dal fornitore (€)<input type="number" id="extShip" min="0" step="0.01" value="0"></label>
@@ -64,59 +63,63 @@
 <label>Larghezza (cm)<input type="number" id="W" value="50" min="0" step="0.1"></label>
 <label>Altezza (cm)<input type="number" id="H" value="30" min="0" step="0.1"></label>
 <label>Copie<input type="number" id="N" value="10" min="1" step="1"></label>
-<label>Distanza (cm)<input type="number" id="gap" value="1" min="0" step="0.1"></label>
-<label>DPI di riserva<input type="number" id="dpi" value="72" min="1"></label>
 </div>
-<label class="sw">Mantieni proporzioni<input type="checkbox" id="lock" checked></label></div>
+<div class="qchips" id="nChips" role="group" aria-label="Copie più usate"></div>
+<label class="tg w"><span class="tgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 15v4a1 1 0 0 1-1 1h-4M5 5l14 14"/></svg></span><span class="tgt"><b>Mantieni proporzioni</b><small>Cambi un lato e l'altro si adegua</small></span><input type="checkbox" id="lock" checked></label>
+<details class="more"><summary>Altre opzioni</summary><div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px">
+<label>Distanza tra le copie (cm)<input type="number" id="gap" value="1" min="0" step="0.1"></label>
+<label>DPI se il file non li indica<input type="number" id="dpi" value="72" min="1"></label></div></details></div>
 
 <div class="card noext nosolid"><h2>Disposizione sul rotolo</h2><canvas id="cv" width="900" height="300"></canvas><div id="lay" class="mu" style="margin-top:8px"></div><div id="bigInfo" class="hide" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.55"></div></div>
 
 <div class="card noext nosolid"><h2><span class="n"></span>Materiale e lavorazioni</h2>
-<div class="grid" style="grid-template-columns:1fr 1fr">
-<label>Materiale<select id="mat"></select></label>
-<label>Laminato<select id="lam"></select></label></div>
+<select id="mat" class="vh" tabindex="-1" aria-hidden="true"></select><select id="lam" class="vh" tabindex="-1" aria-hidden="true"></select>
+<div class="pl">Su cosa stampiamo?</div><div class="picks" data-for="mat" role="group" aria-label="Su cosa stampiamo?"></div>
 <label class="eco hide" id="ecoBox"><span class="leaf" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4.5 19.5C4.5 10.5 10.5 4.5 20 4.5c0 9.5-6 15.5-15.5 15z" fill="#4caf50"/><path d="M4.5 19.5C8 15 11 12 15.5 8.5" stroke="#e8f5e9" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></span><span class="ecotx"><b>Scelta ecologica in carta</b><small id="ecoHint">Stampa su carta adesiva al posto del vinile: meno plastica.</small></span><input type="checkbox" id="eco"></label>
+<div class="pl">Come lo proteggiamo?</div><div class="picks" data-for="lam" role="group" aria-label="Come lo proteggiamo?"></div>
 <label class="eco ocb hide" id="ocBox"><span class="leaf" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M3.5 18.5C3.5 10.5 9 4.5 17.5 4.5c0 8.5-5.5 14-14 14z" fill="#4caf50"/><path d="M3.5 18.5C6.7 14.4 9.4 11.6 13.5 8.5" stroke="#e8f5e9" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M19 12.2c-1.7 2.2-2.8 3.7-2.8 5a2.8 2.8 0 0 0 5.6 0c0-1.3-1.1-2.8-2.8-5z" fill="#2e7d32" stroke="#fff" stroke-width="1.2"/></svg></span><span class="ecotx"><b>Scelta ecologica · Protezione Overcoat <small class="octag">senza pellicola di plastica</small></b><small id="ocHint">Una vernice trasparente stampata direttamente dalla stampante sopra la grafica: protegge da graffi, umidità e sole senza aggiungere pellicola di plastica. Costa come l'inchiostro.</small></span><input type="checkbox" id="oc"></label>
 <div id="ecoAdd" class="hide" style="margin-top:6px"><span class="mu">Non hai ancora un materiale di carta.</span> <button type="button" class="btn" id="ecoAddBtn">Aggiungi «Carta adesiva ecologica» ai materiali</button></div>
-<label class="sw">Taglio con plotter<input type="checkbox" id="cut" checked></label>
-<label id="cutTypeL" style="margin-top:10px">Tipo di taglio<select id="cutType"><option value="mezzo">Mezzotaglio · adesivi da staccare dal foglio/rotolo</option><option value="full">Taglio passante · adesivi singoli già sagomati</option></select></label>
-<div class="mu" id="cutHint" style="margin-top:6px"></div></div>
+<div class="pl">Taglio</div><label class="tg w"><span class="tgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M8.7 8L20 18M8.7 16L20 6"/></svg></span><span class="tgt"><b>Taglio con plotter</b><small>Sagoma gli adesivi seguendo la grafica</small></span><input type="checkbox" id="cut" checked></label>
+<div id="cutTypeL" class="nofull"><div class="picks" data-for="cutType" role="group" aria-label="Tipo di taglio"></div><select id="cutType" class="vh" tabindex="-1" aria-hidden="true"><option value="mezzo">Mezzotaglio · adesivi da staccare dal foglio/rotolo</option><option value="full">Taglio passante · adesivi singoli già sagomati</option></select></div>
+<div class="mu nofull" id="cutHint" style="margin-top:6px"></div></div>
 
 <div class="card noext nofull hide" id="sgBox"><h2><span class="n"></span>Pannelli e insegne</h2>
-<label>Supporto<select id="sup"></select></label>
-<label class="sw">Accoppiatura della stampa sul pannello<input type="checkbox" id="sgMount" checked></label>
-<label class="sw">Taglio e sagomatura dei pannelli<input type="checkbox" id="sgCut" checked></label>
-<label class="sw">Installazione in loco<input type="checkbox" id="sgInst"></label>
+<select id="sup" class="vh" tabindex="-1" aria-hidden="true"></select><div class="pl">Su quale pannello?</div><div class="picks" data-for="sup" role="group" aria-label="Su quale pannello?"></div>
+<div class="pl">Cosa facciamo noi?</div><div class="tgs" style="margin-top:0">
+<label class="tg"><span class="tgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="12" height="12" rx="1.5"/><path d="M8 20h11a1 1 0 0 0 1-1V8"/></svg></span><span class="tgt"><b>Accoppiatura</b><small>Stampa incollata al pannello</small></span><input type="checkbox" id="sgMount" checked></label>
+<label class="tg"><span class="tgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M8.7 8L20 18M8.7 16L20 6"/></svg></span><span class="tgt"><b>Sagomatura</b><small>Pannello tagliato a misura</small></span><input type="checkbox" id="sgCut" checked></label>
+<label class="tg"><span class="tgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6.5a4 4 0 0 0 5 5L11 19.5a2.5 2.5 0 0 1-3.5-3.5z"/><path d="M14 6.5L16.5 4M19 11.5L21 9"/></svg></span><span class="tgt"><b>Installazione</b><small>Lo montiamo dal cliente</small></span><input type="checkbox" id="sgInst"></label></div>
 <div class="mu" style="margin-top:10px" id="sgInfo"></div></div>
 
-<div class="card hide" id="gfxBox"><h2><span class="n"></span>Grafica da creare</h2><div class="grid" style="grid-template-columns:1fr 1fr">
-<label>Ore di lavoro grafico<input type="number" id="gfxH" value="2" min="0" step="0.5"></label>
-<label>Prezzo fisso (€), facoltativo<input type="number" id="gfxFix" min="0" step="1" placeholder="es. 150"></label></div>
-<div class="mu" style="margin-top:10px">Con un prezzo fisso, ore × tariffa grafica non viene usato. La tariffa si cambia in Impostazioni.</div></div>
+<div class="card hide" id="gfxBox"><h2><span class="n"></span>Grafica da creare</h2><div class="pl">Come la facciamo pagare?</div><div class="picks two" id="gfxMode"><button type="button" class="pick" data-g="h"><b>A ore</b><small id="gfxRateT"></small></button><button type="button" class="pick" data-g="f"><b>Prezzo fisso</b><small>Una cifra unica</small></button></div>
+<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:12px"><label id="gfxHL">Ore di lavoro<input type="number" id="gfxH" value="2" min="0" step="0.5"></label>
+<label id="gfxFixL">Prezzo della grafica (€)<input type="number" id="gfxFix" min="0" step="1" placeholder="es. 150"></label></div></div>
 
 <div class="card noext hide" id="appBox"><h2><span class="n"></span>Applicazione</h2>
-<div class="grid" style="grid-template-columns:1fr 1fr">
-<label>Superficie da applicare (m²)<input type="number" id="appArea" step="0.1" min="0"></label>
-<label>Complessità<select id="appCx"><option value="0">Piana (vetrofanie, pannelli)</option><option value="1" selected>Media (fiancate, grafiche)</option><option value="2">Alta (wrap completo, curve)</option></select></label>
-<label>Smontaggio componenti<select id="appDis"><option value="0">Nessuno</option><option value="1">Parziale (maniglie, loghi, fari)</option><option value="2">Completo (paraurti, specchietti)</option></select></label>
-<label>Trasferta (km di andata)<input type="number" id="appKm" value="0" min="0"></label></div>
-<label class="sw">Rimozione vecchia pellicola o adesivi<input type="checkbox" id="appStrip"></label>
-<label class="sw">Superficie critica o rovinata (+20% ore)<input type="checkbox" id="appBad"></label>
-<div class="mu" style="margin-top:12px">Il calcolo include lavaggio, sgrassaggio e preparazione, posa e rifiniture. La superficie viene calcolata da sola.</div>
-<button type="button" class="btn" id="appSync" style="margin-top:10px">Ricalcola la superficie</button></div>
+<select id="appCx" class="vh" tabindex="-1" aria-hidden="true"><option value="0">Piana (vetrofanie, pannelli)</option><option value="1" selected>Media (fiancate, grafiche)</option><option value="2">Alta (wrap completo, curve)</option></select><select id="appDis" class="vh" tabindex="-1" aria-hidden="true"><option value="0">Nessuno</option><option value="1">Parziale (maniglie, loghi, fari)</option><option value="2">Completo (paraurti, specchietti)</option></select>
+<div class="pl">Quanto è difficile?</div><div class="picks" data-for="appCx" role="group" aria-label="Quanto è difficile?"></div>
+<div class="pl">C'è da smontare qualcosa?</div><div class="picks" data-for="appDis" role="group" aria-label="C'è da smontare qualcosa?"></div>
+<div class="pl">In che stato è?</div><div class="tgs two" style="margin-top:0">
+<label class="tg"><span class="tgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h12v9l-6 6z"/><path d="M18 13h-4a2 2 0 0 0-2 2v4"/></svg></span><span class="tgt"><b>Vecchia pellicola</b><small>Da togliere prima</small></span><input type="checkbox" id="appStrip"></label>
+<label class="tg"><span class="tgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.3v.1"/></svg></span><span class="tgt"><b>Superficie rovinata</b><small>+20% di ore di posa</small></span><input type="checkbox" id="appBad"></label></div>
+<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:14px"><label>Superficie (m²)<input type="number" id="appArea" step="0.1" min="0"></label>
+<label>Strada per arrivare (km, sola andata)<input type="number" id="appKm" value="0" min="0"></label></div>
+<button type="button" class="btn hide" id="appSync" style="margin-top:10px">Ricalcola la superficie</button>
+<div class="mu" style="margin-top:10px">Lavaggio, preparazione e rifiniture sono già compresi.</div></div>
 
 <div class="card noext"><h2><span class="n"></span>Imprevisti e rifacimenti</h2>
-<label class="sw" style="margin-top:0">Accantona una quota per errori di stampa o posa<input type="checkbox" id="err" checked></label>
-<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:14px">
+<label class="tg w"><span class="tgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7.5 3v5c0 4.5-3 7.6-7.5 9-4.5-1.4-7.5-4.5-7.5-9v-5z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg></span><span class="tgt"><b>Metti da parte una quota</b><small>Copre gli errori di stampa o di posa</small></span><input type="checkbox" id="err" checked></label>
+<div id="errBox"><div class="grid" style="grid-template-columns:1fr 1fr;margin-top:14px">
 <label>Materiale da ristampare (%)<input type="number" id="errM" value="5" min="0" step="0.5"></label>
 <label>Posa da rifare (%)<input type="number" id="errL" value="5" min="0" step="0.5"></label></div>
-<div class="mu" style="margin-top:10px" id="errHint"></div></div>
-<div class="card"><h2><span class="n"></span>Spedizione (facoltativa)</h2>
-<div class="grid" style="grid-template-columns:1fr 2fr"><label>Importo (€)<input type="number" id="shipC" min="0" step="0.01" placeholder="0"></label><label>Descrizione<input type="text" id="shipL" placeholder="es. BRT Standard → Milano"></label></div><input type="hidden" id="shipInfo">
-<div class="grid" style="grid-template-columns:1fr 2fr;margin-top:12px;align-items:end"><label>Data di spedizione al cliente<input type="date" id="shipDate"></label><input type="hidden" id="shipDateM">
+<div class="mu" style="margin-top:10px" id="errHint"></div></div></div>
+<div class="card"><h2><span class="n"></span>Spedizione</h2>
+<label class="tg w"><span class="tgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h11v10h-11zM13.5 9.5h4l3.5 3.5v3h-7.5z"/><circle cx="7" cy="17.5" r="1.9"/><circle cx="17" cy="17.5" r="1.9"/></svg></span><span class="tgt"><b>Spedizione con corriere</b><small>Il cliente la paga al costo reale</small></span><input type="checkbox" id="shipOn"></label>
+<div id="shipBox"><div class="grid" style="grid-template-columns:1fr 2fr;margin-top:14px"><label>Importo (€)<input type="number" id="shipC" min="0" step="0.01" placeholder="0"></label><label>Descrizione<input type="text" id="shipL" placeholder="es. BRT Standard → Milano"></label></div><button type="button" class="btn" id="shipGo" style="margin-top:10px">Confronta i corrieri</button></div><input type="hidden" id="shipInfo">
+<div class="grid" style="grid-template-columns:1fr 2fr;margin-top:12px;align-items:end"><label><span id="shipDateL">Data di spedizione al cliente</span><input type="date" id="shipDate"></label><input type="hidden" id="shipDateM">
 <div><button type="button" class="btn" id="shipDateAuto">Calcola in automatico</button><div class="mu" id="shipDateHint" style="margin-top:6px"></div></div></div>
 <div id="shipDateWarn" class="sdwarn hide"><span id="shipDateWarnT"></span> <button type="button" class="btn" id="shipDateFix"></button></div>
-<div class="mu" style="margin-top:10px">Addebitata al cliente al costo reale, senza ricarico. Usa la scheda <b>Spedizioni</b> per confrontare i corrieri e inserire il prezzo qui.</div></div>
+</div>
 
 </div>
 
@@ -129,7 +132,7 @@
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:10px">
 <label>Scrivi tu il prezzo (€)<input type="number" id="priceOv" min="0" step="0.01" placeholder="automatico"></label>
 <label>Confronta con<select id="compCat"></select></label></div>
-<label class="sw">Mostra al cliente lo sconto rispetto all'online<input type="checkbox" id="pxShow" checked></label>
+<label class="tg w"><span class="tgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span><span class="tgt"><b>Mostra lo sconto al cliente</b><small>Prezzo online barrato accanto al tuo</small></span><input type="checkbox" id="pxShow" checked></label>
 <div class="mu" id="pxShowHint" style="margin-top:4px"></div>
 <details id="pxAddBox" style="margin-top:12px"><summary>＋ Aggiungi un prezzo visto online</summary>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:10px">
@@ -145,7 +148,7 @@
 <div class="mu" style="margin:-4px 0 10px">Come fanno i siti online: più copie, prezzo a copia più basso. La riga con ★ è quella che conviene di più al cliente.</div>
 <div id="tierOut" class="sc"></div>
 <label style="margin:10px 0">Quantità da confrontare (facoltativo)<input type="text" id="tierQ" inputmode="numeric" placeholder="automatiche · oppure es. 5.000, 10.000, 25.000"></label>
-<label class="sw">Mostra al cliente nel preventivo e nella proforma<input type="checkbox" id="tierShow" checked></label></div>
+<label class="tg w"><span class="tgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span><span class="tgt"><b>Mostrale al cliente</b><small>Nel preventivo e nella proforma</small></span><input type="checkbox" id="tierShow" checked></label></div>
 <div class="card"><div id="jobHead" class="mu" style="margin-bottom:10px"></div><details open><summary>Dettaglio costi</summary><div class="sc" style="margin-top:6px"><table id="res"></table></div></details>
 <div class="noprint" style="margin-top:14px"><button class="btn p" id="openDoc">Anteprima ed esporta preventivo</button> <button class="btn" id="saveQ">Salva nell’archivio</button> <button class="btn" id="newQ">Nuovo preventivo</button> <span class="mu" id="saveHint"></span></div></div>
 </div></div></section>
