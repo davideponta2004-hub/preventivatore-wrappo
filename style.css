@@ -59,7 +59,8 @@ input,select{width:100%;padding:10px 12px;margin-top:4px;border:1px solid var(--
 input:focus,select:focus{outline:2px solid var(--neon);outline-offset:0}
 .drop{display:flex;gap:14px;align-items:center;border:2px dashed var(--bd);border-radius:14px;padding:16px;cursor:pointer;transition:.15s;background:var(--soft)}
 .drop:hover,.drop.ov{border-color:var(--neon);background:var(--bg)}
-.drop input{display:none}
+.drop input{display:none}.drop>div:nth-of-type(2){flex:1;min-width:0}.drop b{overflow-wrap:anywhere}
+.dropx{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);display:grid;place-items:center;padding:0;cursor:pointer;transition:.15s}.dropx.hide{display:none}.dropx:hover{background:#c62828;border-color:#c62828;color:#fff}.dropx:focus-visible{outline:3px solid var(--tx);outline-offset:2px}
 .thumb{width:64px;height:64px;border-radius:10px;border:1px solid var(--bd);background:var(--card) center/contain no-repeat;flex:none;display:grid;place-items:center;font-size:22px}
 .drop b{display:block}.drop span{color:var(--mu);font-size:13px}
 .chip{display:inline-block;margin-top:10px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--soft)}

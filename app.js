@@ -6,9 +6,9 @@ const qn=n=>Math.round(+n||0).toLocaleString("it-IT",{useGrouping:"always"});
 const DEF={mats:[
 {n:"Vinile adesivo wrap",t:"p",w:137,l:50,p:180},{n:"Vinile monomerico",t:"p",w:137,l:50,p:90},
 {n:"Laminato lucido",t:"l",w:137,l:50,p:110},{n:"Laminato opaco",t:"l",w:137,l:50,p:115}],
-s:{inkCost:0.14,inkM2:12,whCost:0.14,whM2:20,whSlow:2,whSet:10,colP:0,colW:152,edge:1,head:10,pPrice:22000,pYears:5,pHours:1200,pSpeed:12,pRun:0.5,cPrice:4500,cYears:5,cHours:1200,cMin:3,cMinFull:6,cutPcs:4,ocCost:0.2,ocM2:10,leadBase:1,workH:6,lamWait:0,extHandle:1,kPrice:3500,kYears:5,kHours:1200,kSpeed:20,labor:20,setup:15,setupX:5,finish:5,pres:25,over:0,margin:30,minimum:0,bollo:2,appRate:35,hBase:0.5,cx2:1.7,cx3:2.6,washBase:0.15,washMin:0.5,strip:0.4,finishH:0.1,consum:1.5,kmCost:0.5,dis1:2,dis2:5,appMargin:0,kwhPrice:0.3,pKw:1.5,cKw:0.1,kKw:0.5,heatKw:2,maxW:160,maxLen:25,gfxRate:30,rng:15,comm:1500,cciaa:53,assic:500,tel:400,soft:600,mkt:600,util:600,afft:0,form:300,altroF:300,bHours:1000,rev:35000,taxOn:1,coeff:67,impos:5,inpsPct:24,inpsFloor:18808,inpsRid:35,signMount:12,signCut:5,signH:0.4,signAcc:4}};
+s:{inkCost:0.14,inkM2:12,whCost:0.14,whM2:20,whSlow:2,whSet:10,colP:0,colW:152,edge:1,head:10,pPrice:22000,pYears:5,pHours:1200,pSpeed:12,pRun:0.5,cPrice:4500,cYears:5,cHours:1200,cMin:3,cMinFull:6,cutPcs:4,ocCost:0.14,ocM2:10,leadBase:1,workH:6,lamWait:0,extHandle:1,kPrice:3500,kYears:5,kHours:1200,kSpeed:20,labor:20,setup:15,setupX:5,finish:5,pres:25,over:0,margin:30,minimum:0,bollo:2,appRate:35,hBase:0.5,cx2:1.7,cx3:2.6,washBase:0.15,washMin:0.5,strip:0.4,finishH:0.1,consum:1.5,kmCost:0.5,dis1:2,dis2:5,appMargin:0,kwhPrice:0.3,pKw:1.5,cKw:0.1,kKw:0.5,heatKw:2,maxW:160,maxLen:25,gfxRate:30,rng:15,comm:1500,cciaa:53,assic:500,tel:400,soft:600,mkt:600,util:600,afft:0,form:300,altroF:300,bHours:1000,rev:35000,taxOn:1,coeff:67,impos:5,inpsPct:24,inpsFloor:18808,inpsRid:35,signMount:12,signCut:5,signH:0.4,signAcc:4}};
 const GROUPS=[
-["Inchiostro e rotolo",[["inkCost","Costo inchiostro (€/ml · 0,14 = cartuccia da 1 litro a 140 €)"],["inkM2","Consumo (ml/m²)"],["ocCost","Overcoat: costo (€/ml)"],["ocM2","Overcoat: consumo (ml/m²)"],["edge","Margine laterale (cm per lato)"],["head","Sfrido testa+coda (cm)"],["maxW","Larghezza massima stampa (cm)"],["maxLen","Lunghezza massima per stampa (m)"]]],
+["Inchiostro e rotolo",[["inkCost","Costo inchiostro (€/ml · 0,14 = cartuccia da 1 litro a 140 €)"],["inkM2","Consumo (ml/m²)"],["ocCost","Overcoat: costo (€/ml · 0,14 = 1 litro a 140 €)"],["ocM2","Overcoat: consumo (ml/m²)"],["edge","Margine laterale (cm per lato)"],["head","Sfrido testa+coda (cm)"],["maxW","Larghezza massima stampa (cm)"],["maxLen","Lunghezza massima per stampa (m)"]]],
 ["Inchiostro bianco (trasparenti e colorati)",[["whCost","Costo inchiostro bianco (€/ml · 0,14 = 1 litro a 140 €)"],["whM2","Consumo di bianco (ml/m²)"],["whSlow","Stampa più lenta (quante volte)"],["whSet","Preparazione e pulizia del bianco (min)"]]],
 ["Wrap in tinta unita",[["colP","Pellicola colorata: prezzo (€ al metro, 0 = come la pellicola wrap)"],["colW","Pellicola colorata: larghezza rotolo (cm)"]]],
 ["Stampante",[["pPrice","Prezzo (€)"],["pYears","Anni ammortamento"],["pHours","Ore lavoro/anno"],["pSpeed","Velocità reale (m²/h)"],["pRun","Manutenzione e usura (€/h)"],["pKw","Potenza in stampa (kW)"]]],
@@ -31,7 +31,7 @@ D.s=Object.assign({},DEF.s,D.s);shipInit(D);lstInit(D);D.pf=Object.assign({},PFD
 if(!D.mats.some(m=>m.t==="r"))D.mats.push({n:"Forex 3 mm (lastra)",t:"r",w:153,l:3.05,p:48},{n:"Dibond 3 mm (lastra)",t:"r",w:150,l:3.05,p:90},{n:"Forex 5 mm (lastra)",t:"r",w:153,l:3.05,p:70});
 const save=()=>{try{localStorage.setItem("prev_v1",JSON.stringify(D))}catch(e){}};
 /* prezzo vero delle cartucce (l'utente, 2026-12-16: 140 € al litro): corregge una volta sola i valori di partenza, non quelli cambiati a mano */
-if(!D.ink140){if(D.s.inkCost===0.16)D.s.inkCost=0.14;if(D.s.whCost===0.25)D.s.whCost=0.14;D.ink140=1;save()}
+if(!D.ink140){if(D.s.inkCost===0.16)D.s.inkCost=0.14;if(D.s.whCost===0.25)D.s.whCost=0.14;D.ink140=1;save()}if(!D.oc140){if(D.s.ocCost===0.2)D.s.ocCost=0.14;D.oc140=1;save()}
 let img=null,aspect=null,hasFile=false;
 
 function tab(n){[1,2,3,4,5,6,7].forEach(i=>{$("p"+i).classList.toggle("hide",i!==n);$("t"+i).classList.toggle("on",i===n)});document.body.classList.toggle("pf",n===6);if(n===1)calc();if(n===3)buildSettings();if(n===4)renderArchive();if(n===5)shipCalc();if(n===7&&window.lstShow)lstShow()}
@@ -117,7 +117,7 @@ if(ty==="pHYs"){if(dv.getUint8(p+16)===1)dpi=dv.getUint32(p+8)*0.0254;break}if(t
 else if(dv.getUint16(0)===0xFFD8&&dv.getUint16(2)===0xFFE0&&dv.getUint32(6)===0x4A464946){const u=dv.getUint8(13),x=dv.getUint16(14);if(u===1)dpi=x;else if(u===2)dpi=x*2.54}
 if(dpi&&dpi>1){cm={w:pw/dpi*2.54,h:ph/dpi*2.54};how="Misura letta dal file ("+num(dpi,0)+" dpi)"}
 else{const d=+$("dpi").value||72;cm={w:pw/d*2.54,h:ph/d*2.54};how="Il file non contiene i dpi: misura calcolata a "+d+" dpi, controllala";warn=true}}}
-hasFile=true;$("fname").textContent=f.name;
+hasFile=true;$("fname").textContent=f.name;$("fileX").classList.remove("hide");
 const th=$("thumb");th.textContent=img?"":(pdf?"PDF":"?");th.style.backgroundImage=img?"url("+url+")":"none";
 window.FILETHUMB=img?makeThumb(img):null;
 if(cm){const w=Math.round(cm.w*10)/10,h=Math.round(cm.h*10)/10;$("W").value=w;$("H").value=h;aspect=cm.w/cm.h;
@@ -125,6 +125,9 @@ $("detect").innerHTML="<span class='chip "+(warn?"warn":"ok")+"'>"+how+": "+num(
 else{aspect=img?img.naturalWidth/img.naturalHeight:null;$("detect").innerHTML="<span class='chip warn'>Misura non rilevata dal file: inseriscila a mano</span>"}
 calc()}
 $("file").onchange=e=>loadFile(e.target.files[0]);
+/* X: toglie il file (grafica, miniatura, proporzioni bloccate); misure e copie restano. Svuotare #file permette di ricaricare lo stesso file */
+$("fileX").onclick=e=>{e.preventDefault();e.stopPropagation();img=null;aspect=null;hasFile=false;window.FILETHUMB=null;$("file").value="";$("fname").textContent="Carica o trascina il file";
+const t=$("thumb");t.textContent="⬆";t.style.backgroundImage="none";$("detect").innerHTML="";$("fileX").classList.add("hide");calc()};
 const dz=$("drop");
 ["dragenter","dragover"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add("ov")}));
 ["dragleave","drop"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove("ov")}));

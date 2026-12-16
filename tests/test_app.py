@@ -64,6 +64,11 @@ with sync_playwright() as p:
         if f in ("e.pdf", "f.pdf"):
             check("anteprima grafica da " + f, "data:image/png" in (pg.evaluate("document.getElementById('thumb').style.backgroundImage") or "") and pg.evaluate("!!img"))
     check("avviso dpi mancanti", True)
+    vx = pg.is_visible("#fileX"); pg.click("#fileX"); pg.wait_for_timeout(100)
+    r = pg.evaluate("[hasFile,img,aspect,window.FILETHUMB,$('thumb').style.backgroundImage,$('detect').innerHTML,$('fname').textContent,$('file').files.length,$('W').value,$('H').value]")
+    check("X: toglie il file e lascia le misure", vx and not pg.is_visible("#fileX") and r == [False, None, None, None, "none", "", "Carica o trascina il file", 0, "4", "4"] and "Stima senza file" in pg.inner_text("#range"), r)
+    pg.set_input_files("#file", str(TMP / "f.pdf")); pg.wait_for_timeout(1500)
+    check("X: lo stesso file si può ricaricare", pg.evaluate("hasFile&&!!img") and pg.is_visible("#fileX"))
     pg.uncheck("#lock"); pg.fill("#W", "50"); pg.fill("#H", "30"); pg.fill("#N", "10")
     # 3 limiti rotolo
     pg.fill("#W", "200"); pg.fill("#H", "200"); pg.fill("#N", "1")
@@ -121,7 +126,7 @@ with sync_playwright() as p:
       $('cut').checked=true;$('vFull').click();o.w=[$('cut').checked];$('vFull').click();o.w.push($('cut').checked);
       $('vFull').click();$('sg').checked=true;$('app').checked=true;$('newQ').click();o.nq=['vFull','sg','gfx','app','cut'].map(i=>$(i).checked);
       $('ext').click();o.x=[$('mod').value];$('ext').click();o.x.push($('mod').value);
-      window.UI_ALL=true;restore(s0);o.ink=[D.s.inkCost,D.s.whCost];return o}""")
+      window.UI_ALL=true;restore(s0);o.ink=[D.s.inkCost,D.s.whCost,D.s.ocCost];return o}""")
     check("riquadri: uno per ogni materiale, laminato e supporto", all(a == b and a > 0 for a, b in r["n"]), r["n"])
     check("riquadri: materiale e laminato", r["mat"] == ["1", ["1"]] and r["lam"] == ["2", ["2"]] and r["p2"] > r["p1"], r)
     check("riquadri: Overcoat e laminato si escludono", r["oc"] == [True, []] and r["no"][:3] == [False, "", [""]] and abs(r["no"][3] - r["p1"]) < .001, (r["oc"], r["no"]))
@@ -130,7 +135,7 @@ with sync_playwright() as p:
     check("grafica: a ore oppure prezzo fisso", r["g1"][0] and r["g2"] == ["", True], (r["g1"], r["g2"]))
     check("wrap completo: il plotter si spegne e torna com'era", r["w"] == [False, True], r["w"])
     check("nuovo preventivo: interruttori spenti, taglio come prima", r["nq"] == [False] * 4 + [True] and r["x"] == ["Biglietti da visita", ""], (r["nq"], r["x"]))
-    check("inchiostro: 140 € al litro", r["ink"] == [0.14, 0.14], r["ink"])
+    check("inchiostro: 140 € al litro", r["ink"] == [0.14, 0.14, 0.14], r["ink"])
     # 5 posa, cartellonistica, grafica, errori
     base = num(pg.inner_text("#price"))
     pg.check("#app"); a = num(pg.inner_text("#price")); check("posa aumenta il prezzo", a > base)
@@ -249,7 +254,7 @@ with sync_playwright() as p:
     # impostazioni tariffe e aggiornamenti
     pg.click("#t3"); pg.wait_for_timeout(100)
     check("tariffe spedizioni in impostazioni", pg.locator("#shT tr").count() == 8, pg.locator("#shT tr").count())
-    check("versione mostrata", "4.5.0" in pg.inner_text("#verTxt"))
+    check("versione mostrata", "4.5.2" in pg.inner_text("#verTxt"))
     check("sincronizzazione: sezione presente e non collegata", "Sincronizzazione PC e link" in pg.inner_text("#set") and pg.evaluate("!syncState().rt") and pg.locator("#syLogin").count() == 1)
     pg.click("#verBtn"); pg.wait_for_timeout(100)
     check("controllo aggiornamenti versione PC", "sostituisci" in pg.inner_text("#verHint"))
